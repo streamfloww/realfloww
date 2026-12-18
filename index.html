@@ -1,579 +1,2540 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="modern">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DROPZONE // Classified Media Leak</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-void: #040406;
-      --panel-bg: rgba(12, 12, 16, 0.85);
-      --module-bg: rgba(7, 8, 11, 0.95);
-      --alert: #ff2a55;
-      --alert-dim: rgba(255, 42, 85, 0.12);
-      --alert-border: rgba(255, 42, 85, 0.35);
-      --amber: #f59e0b;
-      --text-main: #f4f4f6;
-      --text-dim: #71717a;
-      --grid-line: rgba(255, 42, 85, 0.04);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PuTTY System - Web Terminal Emulator</title>
+<style>
+  /* ================= THEME VARIABLES ================= */
+  :root, [data-theme="modern"] {
+    --bg-app: #0f1117;
+    --bg-frame: #161922;
+    --bg-titlebar: #1a1e29;
+    --bg-tabbar: #12151e;
+    --bg-tab: #181c27;
+    --bg-tab-active: #232838;
+    --bg-panel: #1a1e29;
+    --bg-panel-inset: #12151e;
+    --bg-input: #0e1118;
+    --bg-btn: #252b3b;
+    --bg-btn-hover: #30384d;
+    --bg-btn-primary: #3b82f6;
+    --bg-btn-primary-hover: #2563eb;
+    --bg-btn-danger: #ef4444;
+    --bg-btn-danger-hover: #dc2626;
+    --border-color: #2b3245;
+    --border-light: #363f57;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-accent: #60a5fa;
+    --tree-selected-bg: #2563eb;
+    --tree-selected-text: #ffffff;
+    --shadow-win: 0 20px 50px rgba(0, 0, 0, 0.55);
+    --radius-win: 10px;
+    --radius-el: 6px;
+    --border-style-btn: 1px solid var(--border-light);
+    --border-style-inset: 1px solid var(--border-color);
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --badge-bg: #1e293b;
+    --badge-ok: #10b981;
+    --badge-warn: #f59e0b;
+    --badge-err: #ef4444;
+  }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+  [data-theme="classic"] {
+    --bg-app: #3a6ea5;
+    --bg-frame: #d4d0c8;
+    --bg-titlebar: #0a246a;
+    --bg-tabbar: #c8c4bc;
+    --bg-tab: #d4d0c8;
+    --bg-tab-active: #ece9d8;
+    --bg-panel: #d4d0c8;
+    --bg-panel-inset: #ffffff;
+    --bg-input: #ffffff;
+    --bg-btn: #d4d0c8;
+    --bg-btn-hover: #e4e0d8;
+    --bg-btn-primary: #d4d0c8;
+    --bg-btn-primary-hover: #e4e0d8;
+    --bg-btn-danger: #d4d0c8;
+    --bg-btn-danger-hover: #e4e0d8;
+    --border-color: #808080;
+    --border-light: #ffffff;
+    --text-main: #000000;
+    --text-muted: #404040;
+    --text-accent: #000080;
+    --tree-selected-bg: #0a246a;
+    --tree-selected-text: #ffffff;
+    --shadow-win: 4px 4px 0px rgba(0, 0, 0, 0.35);
+    --radius-win: 0px;
+    --radius-el: 0px;
+    --border-style-btn: 2px outset #ffffff;
+    --border-style-inset: 2px inset #d4d0c8;
+    --font-ui: "MS Sans Serif", Tahoma, "Segoe UI", Arial, sans-serif;
+    --badge-bg: #e4e0d8;
+    --badge-ok: #006600;
+    --badge-warn: #805500;
+    --badge-err: #990000;
+  }
 
-    body {
-      font-family: 'Space Grotesk', sans-serif;
-      background-color: var(--bg-void);
-      background-image:
-        linear-gradient(var(--grid-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
-        radial-gradient(circle at 50% -5%, rgba(255, 42, 85, 0.16), transparent 55%),
-        radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.08), transparent 45%);
-      background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
-      color: var(--text-main);
-      min-height: 100vh;
-      padding: 3rem 1.25rem 5rem;
-      -webkit-font-smoothing: antialiased;
-    }
+  /* ================= RESET & BASE ================= */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    width: 100%;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    background: var(--bg-app);
+    color: var(--text-main);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
 
-    .container {
-      max-width: 820px;
-      margin: 0 auto;
-    }
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text-main);
+  }
 
-    /* Encrypted HUD Header */
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2.25rem;
-      padding: 0.9rem 1.25rem;
-      background: rgba(12, 12, 16, 0.75);
-      border: 1px solid var(--alert-border);
-      border-radius: 6px;
-      backdrop-filter: blur(12px);
-      font-family: 'JetBrains Mono', monospace;
-    }
+  .desktop-wrap {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    padding: 8px;
+  }
+  @media (max-width: 720px) {
+    .desktop-wrap { padding: 0; }
+  }
 
-    .sys-id {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      color: var(--alert);
-      text-transform: uppercase;
-    }
+  /* ================= WINDOW FRAME ================= */
+  .window-frame {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    background: var(--bg-frame);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-win);
+    box-shadow: var(--shadow-win);
+    overflow: hidden;
+  }
+  [data-theme="classic"] .window-frame {
+    border: 2px outset #ffffff;
+  }
 
-    .beacon {
-      width: 9px;
-      height: 9px;
-      background: var(--alert);
-      border-radius: 50%;
-      box-shadow: 0 0 12px var(--alert), 0 0 24px var(--alert);
-      animation: blink 1.6s infinite ease-in-out;
-    }
+  /* ================= TITLE BAR ================= */
+  .titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-titlebar);
+    color: #fff;
+    padding: 6px 10px;
+    gap: 8px;
+    border-bottom: 1px solid var(--border-color);
+    user-select: none;
+    flex-wrap: wrap;
+  }
+  .titlebar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .putty-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .titlebar-title {
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .titlebar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tb-btn {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: var(--radius-el);
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.15s;
+  }
+  .tb-btn:hover { background: rgba(255,255,255,0.2); }
+  [data-theme="classic"] .tb-btn {
+    background: #d4d0c8;
+    color: #000;
+    border: 2px outset #fff;
+    padding: 2px 8px;
+  }
+  [data-theme="classic"] .tb-btn:active { border-style: inset; }
 
-    @keyframes blink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.25; transform: scale(0.8); }
-    }
+  /* ================= TAB BAR ================= */
+  .tabbar {
+    display: flex;
+    align-items: center;
+    background: var(--bg-tabbar);
+    border-bottom: 1px solid var(--border-color);
+    padding: 4px 6px 0 6px;
+    gap: 4px;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .tab-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    background: var(--bg-tab);
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    border-radius: var(--radius-el) var(--radius-el) 0 0;
+    cursor: pointer;
+    font-size: 12px;
+    white-space: nowrap;
+    max-width: 220px;
+    color: var(--text-muted);
+    transition: background 0.15s;
+  }
+  .tab-item.active {
+    background: var(--bg-tab-active);
+    color: var(--text-main);
+    font-weight: 600;
+    border-top: 2px solid var(--text-accent);
+  }
+  [data-theme="classic"] .tab-item.active {
+    border-top: 2px outset #fff;
+    background: #d4d0c8;
+  }
+  .tab-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--text-muted);
+  }
+  .tab-status-dot.connected { background: #10b981; }
+  .tab-status-dot.connecting { background: #f59e0b; }
+  .tab-status-dot.disconnected { background: #ef4444; }
+  .tab-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tab-action-icon {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    padding: 0 2px;
+    font-size: 12px;
+    opacity: 0.7;
+    border-radius: 3px;
+  }
+  .tab-action-icon:hover { opacity: 1; background: rgba(128,128,128,0.25); }
 
-    .sys-status {
-      font-size: 0.72rem;
-      color: var(--text-dim);
-      letter-spacing: 0.08em;
-    }
+  /* ================= MAIN CONTENT AREA ================= */
+  .main-area {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
 
-    .sys-status span {
-      color: var(--amber);
-    }
+  /* ================= CONFIG LAUNCHER ================= */
+  .config-view {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    background: var(--bg-frame);
+    padding: 10px;
+    gap: 10px;
+  }
+  .config-body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    gap: 12px;
+  }
+  @media (max-width: 720px) {
+    .config-body { flex-direction: column; overflow-y: auto; }
+    .category-pane { width: 100% !important; max-height: 160px; flex-shrink: 0; }
+  }
+  .category-pane {
+    width: 210px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pane-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  .tree-box {
+    flex: 1;
+    background: var(--bg-panel-inset);
+    border: var(--border-style-inset);
+    border-radius: var(--radius-el);
+    padding: 6px;
+    overflow-y: auto;
+    user-select: none;
+  }
+  .tree-item {
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .tree-item:hover { background: rgba(128,128,128,0.18); }
+  .tree-item.selected {
+    background: var(--tree-selected-bg);
+    color: var(--tree-selected-text);
+    font-weight: 600;
+  }
+  .tree-indent-1 { padding-left: 20px; }
+  .tree-indent-2 { padding-left: 34px; }
+  .tree-group-header {
+    font-weight: 600;
+    font-size: 12px;
+    padding: 4px 6px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
 
-    /* Main Drop Container */
-    .drop-card {
-      position: relative;
-      background: var(--panel-bg);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 8px;
-      padding: 2.5rem;
-      backdrop-filter: blur(20px);
-      box-shadow:
-        0 30px 70px rgba(0, 0, 0, 0.85),
-        inset 0 0 40px rgba(255, 42, 85, 0.03);
-    }
+  .settings-pane {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding-right: 4px;
+    gap: 10px;
+  }
+  .fieldset-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-el);
+    padding: 12px;
+  }
+  [data-theme="classic"] .fieldset-box {
+    border: 2px groove #ffffff;
+  }
+  .fieldset-title {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--text-accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  [data-theme="classic"] .fieldset-title { color: #000080; }
 
-    /* Corner Brackets */
-    .corner {
-      position: absolute;
-      width: 16px;
-      height: 16px;
-      border-color: var(--alert);
-      border-style: solid;
-      pointer-events: none;
-    }
-    .corner.tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 6px; }
-    .corner.tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; border-top-right-radius: 6px; }
-    .corner.bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; border-bottom-left-radius: 6px; }
-    .corner.br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 6px; }
+  .form-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .form-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 140px;
+  }
+  .form-label {
+    font-size: 12px;
+    color: var(--text-main);
+    font-weight: 500;
+  }
+  input[type="text"], input[type="number"], input[type="password"], select, textarea {
+    background: var(--bg-input);
+    border: var(--border-style-inset);
+    border-radius: var(--radius-el);
+    padding: 5px 8px;
+    color: var(--text-main);
+    outline: none;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+    border-color: var(--text-accent);
+  }
+  .radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+  }
+  .radio-label, .check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    user-select: none;
+  }
 
-    .telemetry-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      color: var(--text-dim);
-      margin-bottom: 1.1rem;
-      padding-bottom: 0.9rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    }
+  .btn {
+    background: var(--bg-btn);
+    border: var(--border-style-btn);
+    border-radius: var(--radius-el);
+    padding: 5px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-main);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background 0.12s;
+  }
+  .btn:hover { background: var(--bg-btn-hover); }
+  .btn:active { opacity: 0.85; }
+  [data-theme="classic"] .btn:active { border-style: inset; }
+  .btn-primary {
+    background: var(--bg-btn-primary);
+    color: #ffffff;
+    border-color: var(--bg-btn-primary);
+  }
+  .btn-primary:hover { background: var(--bg-btn-primary-hover); }
+  [data-theme="classic"] .btn-primary {
+    color: #000000;
+    font-weight: 700;
+    border: 2px outset #fff;
+  }
+  .btn-danger {
+    background: var(--bg-btn-danger);
+    color: #fff;
+    border-color: var(--bg-btn-danger);
+  }
+  [data-theme="classic"] .btn-danger {
+    color: #800000;
+    font-weight: 700;
+    border: 2px outset #fff;
+  }
+  .btn-sm { padding: 3px 8px; font-size: 11px; }
 
-    .badge {
-      color: var(--alert);
-      background: var(--alert-dim);
-      border: 1px solid var(--alert-border);
-      padding: 0.25rem 0.65rem;
-      border-radius: 3px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
+  .saved-sessions-wrap {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  @media (max-width: 560px) {
+    .saved-sessions-wrap { flex-direction: column; }
+  }
+  .saved-list {
+    flex: 1;
+    height: 150px;
+    background: var(--bg-panel-inset);
+    border: var(--border-style-inset);
+    border-radius: var(--radius-el);
+    overflow-y: auto;
+    padding: 3px;
+  }
+  .saved-item {
+    padding: 5px 8px;
+    cursor: pointer;
+    border-radius: 3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .saved-item:hover { background: rgba(128,128,128,0.16); }
+  .saved-item.selected {
+    background: var(--tree-selected-bg);
+    color: var(--tree-selected-text);
+  }
+  .saved-item-meta {
+    font-size: 10px;
+    opacity: 0.78;
+    font-family: monospace;
+  }
+  .saved-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 110px;
+    flex-shrink: 0;
+  }
+  @media (max-width: 560px) {
+    .saved-btns { flex-direction: row; width: 100%; flex-wrap: wrap; }
+  }
 
-    .post-title {
-      font-size: 2rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      margin-bottom: 0.85rem;
-      color: #ffffff;
-    }
+  .config-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-color);
+    flex-wrap: wrap;
+  }
 
-    .post-caption {
-      color: #a1a1aa;
-      font-size: 0.98rem;
-      line-height: 1.65;
-      margin-bottom: 2.25rem;
-      max-width: 65ch;
-    }
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--badge-bg);
+    border: 1px solid var(--border-color);
+  }
+  .badge-ok { color: var(--badge-ok); }
+  .badge-warn { color: var(--badge-warn); }
+  .badge-err { color: var(--badge-err); }
 
-    .redacted {
-      background: #1f1f26;
-      color: #1f1f26;
-      padding: 0 0.35rem;
-      border-radius: 2px;
-      user-select: none;
-      transition: color 0.25s ease;
-    }
+  /* Preview Box in Colours */
+  .mini-term-preview {
+    padding: 12px;
+    border-radius: var(--radius-el);
+    border: var(--border-style-inset);
+    font-family: monospace;
+    line-height: 1.45;
+    min-height: 90px;
+  }
 
-    .redacted:hover {
-      color: var(--amber);
-    }
+  /* Tunnels table */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .data-table th, .data-table td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .data-table th {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11px;
+  }
 
-    /* Media Modules */
-    .media-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 1.75rem;
-    }
+  /* ================= TERMINAL VIEW ================= */
+  .terminal-view {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    position: relative;
+  }
+  .term-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 8px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .term-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .term-screen {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 12px;
+    cursor: text;
+    font-family: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+    font-size: 14px;
+    line-height: 1.38;
+    white-space: pre-wrap;
+    word-break: break-word;
+    outline: none;
+    position: relative;
+  }
+  .term-screen.nowrap {
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .term-screen.visual-bell {
+    animation: bellFlash 0.16s ease;
+  }
+  @keyframes bellFlash {
+    0% { filter: invert(1); }
+    100% { filter: invert(0); }
+  }
+  .term-line {
+    min-height: 1.38em;
+  }
+  .term-cursor {
+    display: inline-block;
+    min-width: 0.6em;
+    height: 1.15em;
+    vertical-align: text-bottom;
+    line-height: 1.15em;
+  }
+  .term-cursor.style-block {
+    background: var(--cursor-color, #00ff00);
+    color: var(--term-bg, #000000);
+  }
+  .term-cursor.style-underline {
+    border-bottom: 2px solid var(--cursor-color, #00ff00);
+    background: transparent;
+  }
+  .term-cursor.style-bar {
+    border-left: 2px solid var(--cursor-color, #00ff00);
+    background: transparent;
+    min-width: 2px;
+  }
+  .term-cursor.blink {
+    animation: cursorBlink 1.05s step-end infinite;
+  }
+  @keyframes cursorBlink {
+    0%, 50% { opacity: 1; }
+    50.01%, 100% { opacity: 0; }
+  }
 
-    .media-module {
-      background: var(--module-bg);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 6px;
-      overflow: hidden;
-      transition: border-color 0.3s ease, box-shadow 0.3s ease;
-    }
+  /* ANSI basic foreground colors */
+  .ansi-black { color: #1e1e1e; }
+  .ansi-red { color: #ff5555; }
+  .ansi-green { color: #50fa7b; }
+  .ansi-yellow { color: #f1fa8c; }
+  .ansi-blue { color: #629eff; }
+  .ansi-magenta { color: #ff79c6; }
+  .ansi-cyan { color: #8be9fd; }
+  .ansi-white { color: #f8f8f2; }
+  .ansi-gray { color: #8a94a6; }
+  .ansi-bold { font-weight: 700; }
 
-    .media-module:hover {
-      border-color: var(--alert-border);
-      box-shadow: 0 0 28px rgba(255, 42, 85, 0.08);
-    }
+  /* ================= STATUS BAR ================= */
+  .statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 10px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border-color);
+    font-size: 11px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .status-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
 
-    .module-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.65rem 1rem;
-      background: rgba(255, 42, 85, 0.04);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-    }
+  /* ================= MODALS ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+  .modal-box {
+    background: var(--bg-frame);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-win);
+    box-shadow: var(--shadow-win);
+    width: 100%;
+    max-width: 560px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  [data-theme="classic"] .modal-box { border: 2px outset #fff; }
+  .modal-header {
+    background: var(--bg-titlebar);
+    color: #fff;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .modal-body {
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal-footer {
+    padding: 10px 14px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .alert-grid {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .fp-box {
+    background: var(--bg-panel-inset);
+    border: var(--border-style-inset);
+    border-radius: var(--radius-el);
+    padding: 8px 10px;
+    font-family: monospace;
+    font-size: 11px;
+    word-break: break-all;
+  }
+  .event-log-list {
+    background: var(--bg-panel-inset);
+    border: var(--border-style-inset);
+    border-radius: var(--radius-el);
+    padding: 8px;
+    font-family: monospace;
+    font-size: 11px;
+    height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
 
-    .module-label {
-      color: var(--alert);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-weight: 700;
-    }
-
-    .module-label::before {
-      content: "";
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      background: var(--alert);
-    }
-
-    .module-spec {
-      color: var(--text-dim);
-    }
-
-    /* Photo Viewport */
-    .viewport {
-      position: relative;
-      background: #000;
-      overflow: hidden;
-    }
-
-    .viewport img {
-      display: block;
-      width: 100%;
-      max-height: 480px;
-      object-fit: cover;
-      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .media-module:hover .viewport img {
-      transform: scale(1.02);
-    }
-
-    .viewport::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 3px,
-        rgba(0, 0, 0, 0.18) 4px
-      );
-      pointer-events: none;
-    }
-
-    /* Video Viewport */
-    .video-viewport {
-      background: #000;
-    }
-
-    .video-viewport video {
-      display: block;
-      width: 100%;
-      max-height: 480px;
-      outline: none;
-    }
-
-    /* Audio Interceptor Deck */
-    .audio-deck {
-      padding: 1.4rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.15rem;
-      background: radial-gradient(circle at 15% 50%, rgba(255, 42, 85, 0.06), transparent 60%);
-    }
-
-    .deck-top {
-      display: flex;
-      align-items: center;
-      gap: 1.1rem;
-    }
-
-    .play-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 6px;
-      border: 1px solid var(--alert);
-      background: var(--alert-dim);
-      color: var(--alert);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      box-shadow: 0 0 15px rgba(255, 42, 85, 0.2);
-      transition: all 0.2s ease;
-    }
-
-    .play-btn:hover {
-      background: var(--alert);
-      color: #fff;
-      box-shadow: 0 0 24px var(--alert);
-    }
-
-    .play-btn svg {
-      width: 18px;
-      height: 18px;
-      fill: currentColor;
-    }
-
-    .track-meta {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .track-name {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--text-main);
-      margin-bottom: 0.2rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .track-codec {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      color: var(--text-dim);
-      letter-spacing: 0.05em;
-    }
-
-    /* Equalizer Bars */
-    .visualizer {
-      display: flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 24px;
-      padding-right: 0.5rem;
-    }
-
-    .bar {
-      width: 3px;
-      height: 6px;
-      background: var(--alert);
-      border-radius: 1px;
-      transition: height 0.15s ease;
-      opacity: 0.4;
-    }
-
-    .visualizer.playing .bar {
-      opacity: 1;
-      animation: eq 0.7s infinite ease-in-out alternate;
-    }
-
-    .visualizer.playing .bar:nth-child(2) { animation-delay: 0.15s; }
-    .visualizer.playing .bar:nth-child(3) { animation-delay: 0.35s; }
-    .visualizer.playing .bar:nth-child(4) { animation-delay: 0.1s; }
-    .visualizer.playing .bar:nth-child(5) { animation-delay: 0.28s; }
-
-    @keyframes eq {
-      0% { height: 5px; }
-      100% { height: 24px; }
-    }
-
-    .timecode {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      color: var(--amber);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Scrubber Track */
-    .scrubber {
-      width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 3px;
-      cursor: pointer;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .scrubber-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--alert), var(--amber));
-      box-shadow: 0 0 12px var(--alert);
-      transition: width 0.1s linear;
-    }
-
-    @media (max-width: 600px) {
-      .drop-card {
-        padding: 1.5rem;
-      }
-      .post-title {
-        font-size: 1.5rem;
-      }
-      .visualizer {
-        display: none;
-      }
-    }
-  </style>
+  .hidden { display: none !important; }
+  .text-muted { color: var(--text-muted); font-size: 11px; }
+  .mono { font-family: monospace; }
+</style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="sys-id">
-        <span class="beacon"></span>
-        <span>DROPZONE // VAULT</span>
+<div class="desktop-wrap">
+  <div class="window-frame">
+    <!-- Top Window Bar -->
+    <div class="titlebar">
+      <div class="titlebar-left">
+        <!-- Classic PuTTY Monitor/Lightning SVG Icon -->
+        <svg class="putty-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="4" width="18" height="14" rx="2" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/>
+          <rect x="4" y="6" width="14" height="10" fill="#0f172a"/>
+          <path d="M7 20H15L17 24H5L7 20Z" fill="#94a3b8"/>
+          <rect x="12" y="12" width="18" height="14" rx="2" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
+          <rect x="14" y="14" width="14" height="10" fill="#0a246a"/>
+          <path d="M18 10L12 18H17L15 26L23 16H17.5L18 10Z" fill="#facc15" stroke="#854d0e" stroke-width="1"/>
+        </svg>
+        <div class="titlebar-title" id="windowTitle">PuTTY Configuration</div>
       </div>
-      <div class="sys-status">MIRROR: <span>ACTIVE</span> · UNENCRYPTED</div>
-    </header>
+      <div class="titlebar-actions">
+        <button class="tb-btn" id="btnSkinToggle" title="Toggle between Modern Dark and Classic PuTTY Gray">Skin: Modern Dark</button>
+        <button class="tb-btn" id="btnEventLog">Event Log</button>
+        <button class="tb-btn" id="btnNewSession">+ New Session</button>
+      </div>
+    </div>
 
-    <main>
-      <!-- Single Example Leak Post -->
-      <article class="drop-card">
-        <span class="corner tl"></span>
-        <span class="corner tr"></span>
-        <span class="corner bl"></span>
-        <span class="corner br"></span>
+    <!-- Multi-Tab Bar -->
+    <div class="tabbar" id="tabBar"></div>
 
-        <div class="telemetry-row">
-          <span class="badge">LEAK // #001</span>
-          <span>DUMPED: 2026.12.02 // HASH: 8F94C2A</span>
-        </div>
-
-        <h1 class="post-title">Unreleased Studio Stems, Footage & Stills</h1>
-        <p class="post-caption">
-          Extracted directly from <span class="redacted" title="Hover to reveal">SERVER-09</span>. Includes one high-res camera still, raw MP4 studio footage, and an unmastered MP3 audio bounce.
-        </p>
-
-        <div class="media-grid">
-          <!-- 1. Leaked Photo -->
-          <section class="media-module">
-            <div class="module-header">
-              <span class="module-label">LEAKED PHOTO // JPG</span>
-              <span class="module-spec">EXIF STRIPPED · 1200PX</span>
+    <!-- Main Area -->
+    <div class="main-area" id="mainArea">
+      <!-- Launcher Configuration View -->
+      <div class="config-view" id="configView">
+        <div class="config-body">
+          <!-- Left Category Tree -->
+          <div class="category-pane">
+            <div class="pane-label">Category:</div>
+            <div class="tree-box" id="categoryTree">
+              <div class="tree-item selected" data-cat="session">Session</div>
+              <div class="tree-item tree-indent-1" data-cat="logging">Logging</div>
+              <div class="tree-item" data-cat="terminal">Terminal</div>
+              <div class="tree-group-header">▾ Window</div>
+              <div class="tree-item tree-indent-1" data-cat="appearance">Appearance</div>
+              <div class="tree-item tree-indent-1" data-cat="colours">Colours</div>
+              <div class="tree-group-header">▾ Connection</div>
+              <div class="tree-group-header tree-indent-1">▾ SSH</div>
+              <div class="tree-item tree-indent-2" data-cat="tunnels">Tunnels</div>
+              <div class="tree-item tree-indent-1" data-cat="serial">Serial</div>
+              <div class="tree-group-header">▾ Tools</div>
+              <div class="tree-item tree-indent-1" data-cat="puttygen">PuTTYgen (Keys)</div>
             </div>
-            <div class="viewport">
-              <img
-                src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=85"
-                alt="Leaked still frame"
-              />
-            </div>
-          </section>
+          </div>
 
-          <!-- 2. Leaked MP4 Video -->
-          <section class="media-module">
-            <div class="module-header">
-              <span class="module-label">LEAKED tiktok full vid // MP4</span>
-              <span class="module-spec">RAW FEED · H.264</span>
-            </div>
-            <div class="video-viewport">
-              <video controls preload="metadata" playsinline>
-                <source src="A831A8EE-CB89-4478-981E-F75A3735DB29.mov" type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
-            </div>
-          </section>
-
-          <!-- 3. Leaked MP3 Music -->
-          <section class="media-module">
-            <div class="module-header">
-              <span class="module-label">LEAKED AUDIO // MP3</span>
-              <span class="module-spec">UNMASTERED · 320 KBPS</span>
-            </div>
-
-            <div class="audio-deck">
-              <audio id="audioElement" preload="metadata">
-                <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3" type="audio/mpeg" />
-              </audio>
-
-              <div class="deck-top">
-                <button class="play-btn" id="playPauseBtn" aria-label="Play or Pause">
-                  <svg id="playIcon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-                  <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-                </button>
-
-                <div class="track-meta">
-                  <div class="track-name">Track_01_Demo_Bounce.mp3</div>
-                  <div class="track-codec">SOURCE // INTERNAL_VAULT_LEAK</div>
+          <!-- Right Settings Pane -->
+          <div class="settings-pane" id="settingsPane">
+            <!-- Panel: Session -->
+            <div class="cat-panel" id="panel-session">
+              <div class="fieldset-box">
+                <div class="fieldset-title">Specify the destination you want to connect to</div>
+                <div class="form-row">
+                  <div class="form-col" style="flex: 3;">
+                    <label class="form-label" for="cfgHost">Host Name (or IP address / WS URL)</label>
+                    <input type="text" id="cfgHost" placeholder="ubuntu@192.168.1.42">
+                  </div>
+                  <div class="form-col" style="flex: 1; min-width: 90px; max-width: 130px;">
+                    <label class="form-label" for="cfgPort">Port / Baud</label>
+                    <input type="number" id="cfgPort" value="22">
+                  </div>
                 </div>
-
-                <div class="visualizer" id="visualizer">
-                  <span class="bar"></span>
-                  <span class="bar"></span>
-                  <span class="bar"></span>
-                  <span class="bar"></span>
-                  <span class="bar"></span>
+                <div class="form-row" style="margin-top: 8px; margin-bottom: 0;">
+                  <div class="form-col">
+                    <label class="form-label">Connection type:</label>
+                    <div class="radio-group" id="cfgProtocolGroup">
+                      <label class="radio-label"><input type="radio" name="cfgProtocol" value="ssh" checked> SSH</label>
+                      <label class="radio-label"><input type="radio" name="cfgProtocol" value="telnet"> Telnet</label>
+                      <label class="radio-label"><input type="radio" name="cfgProtocol" value="rlogin"> Rlogin</label>
+                      <label class="radio-label"><input type="radio" name="cfgProtocol" value="raw"> Raw</label>
+                      <label class="radio-label"><input type="radio" name="cfgProtocol" value="serial"> Serial (Web Serial)</label>
+                      <label class="radio-label"><input type="radio" name="cfgProtocol" value="websocket"> WebSocket Bridge</label>
+                    </div>
+                  </div>
                 </div>
-
-                <div class="timecode" id="timeDisplay">00:00 / 00:00</div>
               </div>
 
-              <div class="scrubber" id="progressBar">
-                <div class="scrubber-fill" id="progressFill"></div>
+              <div class="fieldset-box">
+                <div class="fieldset-title">
+                  <span>Load, save or delete a stored session</span>
+                  <div style="display:flex; gap:5px;">
+                    <button class="btn btn-sm" id="btnExportSessions">Export JSON</button>
+                    <button class="btn btn-sm" id="btnImportSessions">Import JSON</button>
+                    <input type="file" id="importFileInput" accept=".json" class="hidden">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-col">
+                    <label class="form-label" for="cfgSessionName">Saved Sessions</label>
+                    <input type="text" id="cfgSessionName" placeholder="Session name...">
+                  </div>
+                </div>
+                <div class="saved-sessions-wrap">
+                  <div class="saved-list" id="savedSessionsList"></div>
+                  <div class="saved-btns">
+                    <button class="btn" id="btnLoadSession">Load</button>
+                    <button class="btn" id="btnSaveSession">Save</button>
+                    <button class="btn btn-danger" id="btnDeleteSession">Delete</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fieldset-box">
+                <div class="fieldset-title">Close window on exit:</div>
+                <div class="radio-group">
+                  <label class="radio-label"><input type="radio" name="cfgCloseOnExit" value="always"> Always</label>
+                  <label class="radio-label"><input type="radio" name="cfgCloseOnExit" value="never"> Never</label>
+                  <label class="radio-label"><input type="radio" name="cfgCloseOnExit" value="clean" checked> Only on clean exit</label>
+                </div>
               </div>
             </div>
-          </section>
+
+            <!-- Panel: Logging -->
+            <div class="cat-panel hidden" id="panel-logging">
+              <div class="fieldset-box">
+                <div class="fieldset-title">Session logging</div>
+                <div class="form-row">
+                  <label class="check-label">
+                    <input type="checkbox" id="cfgLogEnabled" checked> Enable session output logging in memory
+                  </label>
+                </div>
+                <div class="form-row">
+                  <div class="form-col">
+                    <label class="form-label">Log format:</label>
+                    <div class="radio-group">
+                      <label class="radio-label"><input type="radio" name="cfgLogFormat" value="printable" checked> Printable output</label>
+                      <label class="radio-label"><input type="radio" name="cfgLogFormat" value="all"> All session output (with timestamps)</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row" style="margin-top: 12px;">
+                  <button class="btn" id="btnDownloadActiveLogCfg">Download Active Log (.log)</button>
+                </div>
+                <p class="text-muted">Logs are captured per open tab and can be downloaded at any time from here or the bottom status bar.</p>
+              </div>
+            </div>
+
+            <!-- Panel: Terminal -->
+            <div class="cat-panel hidden" id="panel-terminal">
+              <div class="fieldset-box">
+                <div class="fieldset-title">Set various options for the terminal</div>
+                <div class="form-row">
+                  <label class="check-label"><input type="checkbox" id="cfgAutoWrap" checked> Auto wrap mode initially on</label>
+                </div>
+                <div class="form-row">
+                  <label class="check-label"><input type="checkbox" id="cfgLocalEcho"> Force Local Echo (display typed characters immediately)</label>
+                </div>
+                <div class="form-row" style="margin-top: 10px;">
+                  <div class="form-col" style="max-width: 280px;">
+                    <label class="form-label" for="cfgBellAction">Action to happen when a bell occurs:</label>
+                    <select id="cfgBellAction">
+                      <option value="none">None (bell disabled)</option>
+                      <option value="visual" selected>Visual bell (flash window)</option>
+                      <option value="audio">Make default system alert sound (Web Audio)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Window -> Appearance -->
+            <div class="cat-panel hidden" id="panel-appearance">
+              <div class="fieldset-box">
+                <div class="fieldset-title">Font settings</div>
+                <div class="form-row">
+                  <div class="form-col">
+                    <label class="form-label" for="cfgFontFamily">Font family</label>
+                    <select id="cfgFontFamily">
+                      <option value='"Cascadia Code", "Fira Code", Consolas, monospace'>Cascadia Code / Consolas</option>
+                      <option value='"Courier New", Courier, monospace'>Courier New</option>
+                      <option value='"Lucida Console", Monaco, monospace'>Lucida Console / Monaco</option>
+                      <option value='monospace'>System Monospace</option>
+                    </select>
+                  </div>
+                  <div class="form-col" style="max-width: 180px;">
+                    <label class="form-label" for="cfgFontSize">Font size: <span id="cfgFontSizeVal">14</span>px</label>
+                    <input type="range" id="cfgFontSize" min="11" max="22" value="14">
+                  </div>
+                </div>
+              </div>
+              <div class="fieldset-box">
+                <div class="fieldset-title">Adjust the use of the cursor</div>
+                <div class="form-row">
+                  <div class="radio-group">
+                    <label class="radio-label"><input type="radio" name="cfgCursorStyle" value="block" checked> Block</label>
+                    <label class="radio-label"><input type="radio" name="cfgCursorStyle" value="underline"> Underline</label>
+                    <label class="radio-label"><input type="radio" name="cfgCursorStyle" value="bar"> Vertical line</label>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="check-label"><input type="checkbox" id="cfgCursorBlink" checked> Cursor blinks</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Window -> Colours -->
+            <div class="cat-panel hidden" id="panel-colours">
+              <div class="fieldset-box">
+                <div class="fieldset-title">Quick Color Schemes</div>
+                <div class="radio-group" id="schemeBtns">
+                  <button class="btn btn-sm" data-scheme="classic">Classic PuTTY</button>
+                  <button class="btn btn-sm" data-scheme="green">Green Phosphor CRT</button>
+                  <button class="btn btn-sm" data-scheme="amber">Amber VT100</button>
+                  <button class="btn btn-sm" data-scheme="dracula">Dracula</button>
+                  <button class="btn btn-sm" data-scheme="tokyo">Tokyo Night</button>
+                  <button class="btn btn-sm" data-scheme="solarized">Solarized Dark</button>
+                </div>
+              </div>
+              <div class="fieldset-box">
+                <div class="fieldset-title">Custom Colors &amp; Live Preview</div>
+                <div class="form-row">
+                  <label class="check-label">Foreground: <input type="color" id="cfgColorFg" value="#d4d4d4"></label>
+                  <label class="check-label">Background: <input type="color" id="cfgColorBg" value="#0a0c10"></label>
+                  <label class="check-label">Cursor: <input type="color" id="cfgColorCursor" value="#00ff88"></label>
+                </div>
+                <div class="mini-term-preview" id="miniTermPreview">
+                  ubuntu@prod-sandbox:~$ ls -la<br>
+                  drwxr-xr-x  2 ubuntu ubuntu 4096 Dec 18 14:20 .<br>
+                  -rw-r--r--  1 ubuntu ubuntu  128 Dec 18 14:20 README.txt<br>
+                  ubuntu@prod-sandbox:~$ <span id="miniPreviewCursor" style="display:inline-block;width:8px;height:14px;vertical-align:text-bottom;"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel: Connection -> SSH -> Tunnels -->
+            <div class="cat-panel hidden" id="panel-tunnels">
+              <div class="fieldset-box">
+                <div class="fieldset-title">Port forwarding rules (saved per session)</div>
+                <div class="form-row">
+                  <div class="form-col" style="max-width: 110px;">
+                    <label class="form-label" for="tunnelSrcPort">Source port</label>
+                    <input type="number" id="tunnelSrcPort" placeholder="8080">
+                  </div>
+                  <div class="form-col">
+                    <label class="form-label" for="tunnelDest">Destination (host:port)</label>
+                    <input type="text" id="tunnelDest" placeholder="localhost:80">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="radio-group">
+                    <label class="radio-label"><input type="radio" name="tunnelType" value="L" checked> Local</label>
+                    <label class="radio-label"><input type="radio" name="tunnelType" value="R"> Remote</label>
+                    <label class="radio-label"><input type="radio" name="tunnelType" value="D"> Dynamic</label>
+                  </div>
+                  <button class="btn btn-sm" id="btnAddTunnel">Add Rule</button>
+                </div>
+                <table class="data-table" id="tunnelsTable" style="margin-top: 8px;">
+                  <thead>
+                    <tr><th>Type</th><th>Source Port</th><th>Destination</th><th></th></tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel: Connection -> Serial -->
+            <div class="cat-panel hidden" id="panel-serial">
+              <div class="fieldset-box">
+                <div class="fieldset-title">
+                  <span>Serial line configuration</span>
+                  <span class="badge" id="webSerialBadge">Checking...</span>
+                </div>
+                <div class="form-row">
+                  <div class="form-col">
+                    <label class="form-label" for="cfgBaudRate">Speed (baud)</label>
+                    <select id="cfgBaudRate">
+                      <option value="9600">9600</option>
+                      <option value="19200">19200</option>
+                      <option value="38400">38400</option>
+                      <option value="57600">57600</option>
+                      <option value="115200" selected>115200</option>
+                    </select>
+                  </div>
+                  <div class="form-col">
+                    <label class="form-label" for="cfgDataBits">Data bits</label>
+                    <select id="cfgDataBits">
+                      <option value="8" selected>8</option>
+                      <option value="7">7</option>
+                    </select>
+                  </div>
+                  <div class="form-col">
+                    <label class="form-label" for="cfgStopBits">Stop bits</label>
+                    <select id="cfgStopBits">
+                      <option value="1" selected>1</option>
+                      <option value="2">2</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-col">
+                    <label class="form-label" for="cfgParity">Parity</label>
+                    <select id="cfgParity">
+                      <option value="none" selected>None</option>
+                      <option value="even">Even</option>
+                      <option value="odd">Odd</option>
+                    </select>
+                  </div>
+                  <div class="form-col">
+                    <label class="form-label" for="cfgFlowControl">Flow control</label>
+                    <select id="cfgFlowControl">
+                      <option value="none" selected>None</option>
+                      <option value="hardware">Hardware (RTS/CTS)</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="text-muted">Web Serial API requires Chrome, Edge, or Opera over HTTPS or localhost. Clicking "Open" with Serial selected will prompt you to select a physical COM/USB device.</p>
+              </div>
+            </div>
+
+            <!-- Panel: Tools -> PuTTYgen -->
+            <div class="cat-panel hidden" id="panel-puttygen">
+              <div class="fieldset-box">
+                <div class="fieldset-title">PuTTY Key Generator (Web Crypto API)</div>
+                <div class="form-row">
+                  <div class="radio-group">
+                    <label class="radio-label"><input type="radio" name="keyAlgo" value="ECDSA" checked> ECDSA (P-256)</label>
+                    <label class="radio-label"><input type="radio" name="keyAlgo" value="RSA"> RSA (2048-bit)</label>
+                  </div>
+                  <button class="btn btn-primary" id="btnGenKey">Generate Key Pair</button>
+                  <span id="keyGenStatus" class="text-muted"></span>
+                </div>
+                <div class="form-col" style="margin-top: 8px;">
+                  <label class="form-label">SHA-256 Key Fingerprint</label>
+                  <div class="fp-box" id="keyFingerprint">No key generated yet.</div>
+                </div>
+                <div class="form-col" style="margin-top: 8px;">
+                  <label class="form-label">Public key for pasting into OpenSSH authorized_keys:</label>
+                  <textarea id="keyPublicOut" rows="5" readonly placeholder="Click Generate Key Pair to create a real cryptographic keypair..."></textarea>
+                </div>
+                <div class="form-row" style="margin-top: 8px;">
+                  <button class="btn btn-sm" id="btnCopyPubKey">Copy Public Key</button>
+                  <button class="btn btn-sm" id="btnDlPubKey">Save Public Key</button>
+                  <button class="btn btn-sm" id="btnDlPrivKey">Save Private Key (PKCS#8)</button>
+                  <label class="check-label" style="margin-left: auto;">
+                    <input type="checkbox" id="cfgUseGenKey"> Use Key for Session
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </article>
-    </main>
+
+        <!-- Bottom Action Bar -->
+        <div class="config-footer">
+          <div class="text-muted" id="configHint">Tip: Double-click any saved session to launch immediately.</div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-primary" id="btnOpenSession" style="min-width: 90px;">Open</button>
+            <button class="btn" id="btnCancelConfig" style="min-width: 90px;">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Terminal View -->
+      <div class="terminal-view hidden" id="terminalView">
+        <div class="term-toolbar">
+          <div class="term-toolbar-group">
+            <button class="btn btn-sm" id="btnTermCopy">Copy All</button>
+            <button class="btn btn-sm" id="btnTermPaste">Paste</button>
+            <button class="btn btn-sm" id="btnTermClear">Clear Scrollback</button>
+            <button class="btn btn-sm" id="btnTermReset">Reset Terminal</button>
+          </div>
+          <div class="term-toolbar-group">
+            <button class="btn btn-sm" id="btnTermDupTab">Duplicate Tab</button>
+            <button class="btn btn-sm btn-danger" id="btnTermDisconnect">Disconnect</button>
+            <button class="btn btn-sm btn-primary hidden" id="btnTermRestart">Restart Session</button>
+          </div>
+        </div>
+        <div class="term-screen" id="termScreen" tabindex="0"></div>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="statusbar">
+      <div class="status-group">
+        <span id="statusProtocol">Protocol: Ready</span>
+        <span id="statusState">State: Configuration</span>
+        <span id="statusEndpoint">Endpoint: —</span>
+      </div>
+      <div class="status-group">
+        <span id="statusLines">Lines: 0</span>
+        <button class="btn btn-sm" id="btnStatusDlLog" style="padding:1px 6px;">Download Log</button>
+      </div>
+    </div>
   </div>
+</div>
 
-  <script>
-    const audio = document.getElementById("audioElement");
-    const playPauseBtn = document.getElementById("playPauseBtn");
-    const playIcon = document.getElementById("playIcon");
-    const pauseIcon = document.getElementById("pauseIcon");
-    const visualizer = document.getElementById("visualizer");
-    const progressBar = document.getElementById("progressBar");
-    const progressFill = document.getElementById("progressFill");
-    const timeDisplay = document.getElementById("timeDisplay");
+<!-- Security Alert Modal -->
+<div class="modal-backdrop hidden" id="securityModal">
+  <div class="modal-box" style="max-width: 480px;">
+    <div class="modal-header">
+      <span>PuTTY Security Alert</span>
+    </div>
+    <div class="modal-body">
+      <div class="alert-grid">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" style="flex-shrink:0;">
+          <path d="M12 2L2 20h20L12 2z" fill="rgba(245,158,11,0.15)"/>
+          <line x1="12" y1="9" x2="12" y2="14"/>
+          <circle cx="12" cy="17.5" r="0.8" fill="#f59e0b"/>
+        </svg>
+        <div style="font-size:12px; line-height:1.5;">
+          <p><strong>The host key is not cached for this server:</strong> <span class="mono" id="secHostLabel"></span></p>
+          <p style="margin-top:6px;">You have no guarantee that the server is the computer you think it is. The server's key fingerprint is:</p>
+        </div>
+      </div>
+      <div class="fp-box" id="secFingerprint"></div>
+      <p class="text-muted">If you trust this host, press <strong>Accept</strong> to add the key to PuTTY's cache (localStorage known_hosts) and carry on connecting. Press <strong>Connect Once</strong> to connect without caching.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="btnSecAccept">Accept</button>
+      <button class="btn" id="btnSecOnce">Connect Once</button>
+      <button class="btn" id="btnSecCancel">Cancel</button>
+    </div>
+  </div>
+</div>
 
-    function formatTime(seconds) {
-      if (isNaN(seconds)) return "00:00";
-      const mins = Math.floor(seconds / 60);
-      const secs = Math.floor(seconds % 60);
-      return `${mins < 10 ? "0" : ""}${mins}:${secs < 10 ? "0" : ""}${secs}`;
+<!-- Event Log Modal -->
+<div class="modal-backdrop hidden" id="eventLogModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>PuTTY Event Log</span>
+      <button class="tb-btn" id="btnCloseEventLog" style="padding:1px 7px;">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="event-log-list" id="eventLogList"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="btnCopyEventLog">Copy Log</button>
+      <button class="btn" id="btnCloseEventLog2">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================= CONSTANTS & DEFAULTS ================= */
+  const STORAGE_SESSIONS = 'putty_web_saved_sessions_v1';
+  const STORAGE_KNOWN_HOSTS = 'putty_web_known_hosts_v1';
+  const STORAGE_SKIN = 'putty_web_skin_v1';
+
+  const DEFAULT_PORTS = {
+    ssh: 22,
+    telnet: 23,
+    rlogin: 513,
+    raw: 80,
+    serial: 115200,
+    websocket: 8080
+  };
+
+  const COLOR_SCHEMES = {
+    classic: { fg: '#d4d4d4', bg: '#000000', cursor: '#00ff00' },
+    green:   { fg: '#33ff66', bg: '#061108', cursor: '#66ff99' },
+    amber:   { fg: '#ffb000', bg: '#140c00', cursor: '#ffd060' },
+    dracula: { fg: '#f8f8f2', bg: '#282a36', cursor: '#ff79c6' },
+    tokyo:   { fg: '#c0caf5', bg: '#1a1b26', cursor: '#7aa2f7' },
+    solarized: { fg: '#839496', bg: '#002b36', cursor: '#93a1a1' }
+  };
+
+  const DEMO_SESSIONS = [
+    {
+      name: 'Prod Linux Sandbox',
+      host: 'ubuntu@192.168.1.42',
+      port: 22,
+      protocol: 'ssh',
+      mode: 'linux',
+      closeOnExit: 'clean',
+      tunnels: [{ type: 'L', srcPort: 8080, dest: 'localhost:80' }],
+      serial: { baudRate: 115200, dataBits: 8, stopBits: 1, parity: 'none', flowControl: 'none' },
+      colors: { ...COLOR_SCHEMES.classic },
+      fontSize: 14,
+      fontFamily: '"Cascadia Code", "Fira Code", Consolas, monospace',
+      cursorStyle: 'block',
+      cursorBlink: true,
+      autoWrap: true,
+      localEcho: false,
+      bellAction: 'visual',
+      logEnabled: true,
+      logFormat: 'printable'
+    },
+    {
+      name: 'Core Router Lab (IOS)',
+      host: 'admin@10.0.0.1',
+      port: 23,
+      protocol: 'telnet',
+      mode: 'ios',
+      closeOnExit: 'clean',
+      tunnels: [],
+      serial: { baudRate: 9600, dataBits: 8, stopBits: 1, parity: 'none', flowControl: 'none' },
+      colors: { ...COLOR_SCHEMES.amber },
+      fontSize: 14,
+      fontFamily: '"Courier New", Courier, monospace',
+      cursorStyle: 'block',
+      cursorBlink: true,
+      autoWrap: true,
+      localEcho: false,
+      bellAction: 'visual',
+      logEnabled: true,
+      logFormat: 'printable'
+    },
+    {
+      name: 'USB Serial Console',
+      host: 'COM/USB',
+      port: 115200,
+      protocol: 'serial',
+      mode: 'serial',
+      closeOnExit: 'never',
+      tunnels: [],
+      serial: { baudRate: 115200, dataBits: 8, stopBits: 1, parity: 'none', flowControl: 'none' },
+      colors: { ...COLOR_SCHEMES.green },
+      fontSize: 14,
+      fontFamily: '"Cascadia Code", "Fira Code", Consolas, monospace',
+      cursorStyle: 'underline',
+      cursorBlink: true,
+      autoWrap: true,
+      localEcho: false,
+      bellAction: 'visual',
+      logEnabled: true,
+      logFormat: 'printable'
+    },
+    {
+      name: 'Live WebSocket Proxy',
+      host: 'ws://localhost:8080',
+      port: 8080,
+      protocol: 'websocket',
+      mode: 'websocket',
+      closeOnExit: 'never',
+      tunnels: [],
+      serial: { baudRate: 115200, dataBits: 8, stopBits: 1, parity: 'none', flowControl: 'none' },
+      colors: { ...COLOR_SCHEMES.tokyo },
+      fontSize: 14,
+      fontFamily: '"Cascadia Code", "Fira Code", Consolas, monospace',
+      cursorStyle: 'bar',
+      cursorBlink: true,
+      autoWrap: true,
+      localEcho: false,
+      bellAction: 'visual',
+      logEnabled: true,
+      logFormat: 'printable'
+    }
+  ];
+
+  /* ================= STATE ================= */
+  let savedSessions = [];
+  let knownHosts = {};
+  let tabs = [];
+  let activeTabId = null;
+  let tabCounter = 1;
+  let globalEventLog = [];
+  let currentTunnels = [];
+  let generatedKeyPair = { pubPem: '', privPem: '', fingerprint: '' };
+  let pendingSecurityAction = null;
+
+  /* ================= DOM HELPERS ================= */
+  const $ = id => document.getElementById(id);
+
+  function logEvent(msg) {
+    const now = new Date();
+    const ts = now.toISOString().replace('T', ' ').substring(0, 19);
+    globalEventLog.push(`[${ts}] ${msg}`);
+    if (globalEventLog.length > 400) globalEventLog.shift();
+  }
+
+  function safeCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function downloadFile(filename, content, mime = 'text/plain') {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function playBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close(); }, 120);
+    } catch (e) {}
+  }
+
+  function pseudoFingerprint(str) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    const hex = (n) => (n >>> 0).toString(16).padStart(8, '0');
+    return `ssh-ed25519 255 SHA256:${btoa(hex(h1) + hex(h2) + hex(h1 ^ h2)).replace(/=+$/, '')}`;
+  }
+
+  /* ================= STORAGE ================= */
+  function loadStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_SESSIONS);
+      savedSessions = raw ? JSON.parse(raw) : null;
+    } catch (e) { savedSessions = null; }
+    if (!Array.isArray(savedSessions) || savedSessions.length === 0) {
+      savedSessions = JSON.parse(JSON.stringify(DEMO_SESSIONS));
+      saveSessionsToStorage();
+    }
+    try {
+      const kh = localStorage.getItem(STORAGE_KNOWN_HOSTS);
+      knownHosts = kh ? JSON.parse(kh) : {};
+    } catch (e) { knownHosts = {}; }
+
+    const skin = localStorage.getItem(STORAGE_SKIN) || 'modern';
+    applySkin(skin);
+  }
+
+  function saveSessionsToStorage() {
+    localStorage.setItem(STORAGE_SESSIONS, JSON.stringify(savedSessions));
+  }
+
+  function saveKnownHosts() {
+    localStorage.setItem(STORAGE_KNOWN_HOSTS, JSON.stringify(knownHosts));
+  }
+
+  function applySkin(skin) {
+    document.documentElement.setAttribute('data-theme', skin);
+    localStorage.setItem(STORAGE_SKIN, skin);
+    $('btnSkinToggle').textContent = skin === 'classic' ? 'Skin: Classic PuTTY' : 'Skin: Modern Dark';
+  }
+
+  /* ================= VIRTUAL FILESYSTEM (LINUX SANDBOX) ================= */
+  function createDefaultFS() {
+    return {
+      '/home/ubuntu': {
+        type: 'dir',
+        children: {
+          'README.txt': { type: 'file', content: 'Welcome to the PuTTY Web Sandbox Linux Shell!\nType "help" to see available commands.\nTry: ls -la, cat notes.md, ping 8.8.8.8, neofetch, df -h\n' },
+          'notes.md': { type: 'file', content: '# Ops Notes\n- Check nginx.conf in /etc\n- Inspect /var/log/system.log\n- SSH tunnel active on localhost:8080\n' }
+        }
+      },
+      '/etc': {
+        type: 'dir',
+        children: {
+          'nginx.conf': { type: 'file', content: 'worker_processes auto;\nevents { worker_connections 1024; }\nhttp {\n  server {\n    listen 80;\n    server_name prod-sandbox.local;\n  }\n}\n' },
+          'hostname': { type: 'file', content: 'prod-sandbox\n' }
+        }
+      },
+      '/var/log': {
+        type: 'dir',
+        children: {
+          'system.log': { type: 'file', content: 'Dec 18 14:10:01 prod-sandbox systemd[1]: Started OpenSSH server daemon.\nDec 18 14:15:22 prod-sandbox kernel: eth0: Link is Up - 10Gbps/Full\nDec 18 14:20:00 prod-sandbox sshd[412]: Accepted connection from browser client\n' }
+        }
+      },
+      '/tmp': { type: 'dir', children: {} }
+    };
+  }
+
+  /* ================= CONFIG FORM HELPERS ================= */
+  function getFormConfig() {
+    const protocol = document.querySelector('input[name="cfgProtocol"]:checked').value;
+    const closeOnExit = document.querySelector('input[name="cfgCloseOnExit"]:checked').value;
+    const logFormat = document.querySelector('input[name="cfgLogFormat"]:checked').value;
+    const cursorStyle = document.querySelector('input[name="cfgCursorStyle"]:checked').value;
+    const hostVal = $('cfgHost').value.trim() || (protocol === 'serial' ? 'COM/USB' : 'ubuntu@192.168.1.42');
+    let mode = 'linux';
+    if (protocol === 'serial') mode = 'serial';
+    else if (protocol === 'websocket') mode = 'websocket';
+    else if (hostVal.includes('10.0.0.1') || $('cfgSessionName').value.toLowerCase().includes('ios') || $('cfgSessionName').value.toLowerCase().includes('router')) mode = 'ios';
+
+    return {
+      name: $('cfgSessionName').value.trim() || hostVal,
+      host: hostVal,
+      port: Number($('cfgPort').value) || DEFAULT_PORTS[protocol] || 22,
+      protocol,
+      mode,
+      closeOnExit,
+      tunnels: JSON.parse(JSON.stringify(currentTunnels)),
+      serial: {
+        baudRate: Number($('cfgBaudRate').value),
+        dataBits: Number($('cfgDataBits').value),
+        stopBits: Number($('cfgStopBits').value),
+        parity: $('cfgParity').value,
+        flowControl: $('cfgFlowControl').value
+      },
+      colors: {
+        fg: $('cfgColorFg').value,
+        bg: $('cfgColorBg').value,
+        cursor: $('cfgColorCursor').value
+      },
+      fontFamily: $('cfgFontFamily').value,
+      fontSize: Number($('cfgFontSize').value),
+      cursorStyle,
+      cursorBlink: $('cfgCursorBlink').checked,
+      autoWrap: $('cfgAutoWrap').checked,
+      localEcho: $('cfgLocalEcho').checked,
+      bellAction: $('cfgBellAction').value,
+      logEnabled: $('cfgLogEnabled').checked,
+      logFormat,
+      useGenKey: $('cfgUseGenKey').checked
+    };
+  }
+
+  function applyConfigToForm(cfg) {
+    $('cfgSessionName').value = cfg.name || '';
+    $('cfgHost').value = cfg.host || '';
+    $('cfgPort').value = cfg.port || DEFAULT_PORTS[cfg.protocol] || 22;
+    const pRadio = document.querySelector(`input[name="cfgProtocol"][value="${cfg.protocol || 'ssh'}"]`);
+    if (pRadio) pRadio.checked = true;
+    const cRadio = document.querySelector(`input[name="cfgCloseOnExit"][value="${cfg.closeOnExit || 'clean'}"]`);
+    if (cRadio) cRadio.checked = true;
+    $('cfgLogEnabled').checked = cfg.logEnabled !== false;
+    const lfRadio = document.querySelector(`input[name="cfgLogFormat"][value="${cfg.logFormat || 'printable'}"]`);
+    if (lfRadio) lfRadio.checked = true;
+    $('cfgAutoWrap').checked = cfg.autoWrap !== false;
+    $('cfgLocalEcho').checked = !!cfg.localEcho;
+    $('cfgBellAction').value = cfg.bellAction || 'visual';
+    if (cfg.fontFamily) $('cfgFontFamily').value = cfg.fontFamily;
+    $('cfgFontSize').value = cfg.fontSize || 14;
+    $('cfgFontSizeVal').textContent = cfg.fontSize || 14;
+    const csRadio = document.querySelector(`input[name="cfgCursorStyle"][value="${cfg.cursorStyle || 'block'}"]`);
+    if (csRadio) csRadio.checked = true;
+    $('cfgCursorBlink').checked = cfg.cursorBlink !== false;
+    const col = cfg.colors || COLOR_SCHEMES.classic;
+    $('cfgColorFg').value = col.fg;
+    $('cfgColorBg').value = col.bg;
+    $('cfgColorCursor').value = col.cursor;
+    updateMiniPreview();
+    currentTunnels = Array.isArray(cfg.tunnels) ? JSON.parse(JSON.stringify(cfg.tunnels)) : [];
+    renderTunnels();
+    const ser = cfg.serial || {};
+    $('cfgBaudRate').value = ser.baudRate || 115200;
+    $('cfgDataBits').value = ser.dataBits || 8;
+    $('cfgStopBits').value = ser.stopBits || 1;
+    $('cfgParity').value = ser.parity || 'none';
+    $('cfgFlowControl').value = ser.flowControl || 'none';
+  }
+
+  function updateMiniPreview() {
+    const p = $('miniTermPreview');
+    const c = $('miniPreviewCursor');
+    p.style.color = $('cfgColorFg').value;
+    p.style.background = $('cfgColorBg').value;
+    p.style.fontFamily = $('cfgFontFamily').value;
+    p.style.fontSize = $('cfgFontSize').value + 'px';
+    c.style.background = $('cfgColorCursor').value;
+  }
+
+  function renderSavedSessions(selectedIdx = -1) {
+    const list = $('savedSessionsList');
+    list.innerHTML = '';
+    savedSessions.forEach((s, idx) => {
+      const div = document.createElement('div');
+      div.className = 'saved-item' + (idx === selectedIdx ? ' selected' : '');
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = s.name;
+      const metaSpan = document.createElement('span');
+      metaSpan.className = 'saved-item-meta';
+      metaSpan.textContent = `${s.protocol.toUpperCase()} :${s.port}`;
+      div.appendChild(nameSpan);
+      div.appendChild(metaSpan);
+      div.addEventListener('click', () => {
+        list.querySelectorAll('.saved-item').forEach(el => el.classList.remove('selected'));
+        div.classList.add('selected');
+        applyConfigToForm(s);
+      });
+      div.addEventListener('dblclick', () => {
+        applyConfigToForm(s);
+        initiateConnection(getFormConfig());
+      });
+      list.appendChild(div);
+    });
+  }
+
+  function renderTunnels() {
+    const tbody = $('tunnelsTable').querySelector('tbody');
+    tbody.innerHTML = '';
+    if (currentTunnels.length === 0) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 4;
+      td.className = 'text-muted';
+      td.textContent = 'No forwarding rules configured.';
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+    currentTunnels.forEach((t, idx) => {
+      const tr = document.createElement('tr');
+      ['type', 'srcPort', 'dest'].forEach(k => {
+        const td = document.createElement('td');
+        td.className = 'mono';
+        td.textContent = k === 'type' ? `${t.type} (${t.type === 'L' ? 'Local' : t.type === 'R' ? 'Remote' : 'Dynamic'})` : t[k];
+        tr.appendChild(td);
+      });
+      const tdAct = document.createElement('td');
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-sm btn-danger';
+      btn.textContent = 'Remove';
+      btn.addEventListener('click', () => {
+        currentTunnels.splice(idx, 1);
+        renderTunnels();
+      });
+      tdAct.appendChild(btn);
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+  }
+
+  /* ================= TAB MANAGEMENT ================= */
+  function createConfigTab() {
+    const id = 'tab-' + (tabCounter++);
+    const tab = {
+      id,
+      type: 'config',
+      title: 'PuTTY Configuration',
+      status: 'idle',
+      config: null,
+      lines: [],
+      logLines: []
+    };
+    tabs.push(tab);
+    switchTab(id);
+    return tab;
+  }
+
+  function createTerminalTab(cfg) {
+    const id = 'tab-' + (tabCounter++);
+    const tab = {
+      id,
+      type: 'terminal',
+      title: `${cfg.host} - PuTTY`,
+      status: 'connecting',
+      config: cfg,
+      lines: [], // Array of { segments: [{ text, cls }] }
+      logLines: [],
+      inputBuf: '',
+      history: [],
+      histIdx: -1,
+      awaitingAuth: false,
+      authStage: '',
+      // Linux state
+      fs: createDefaultFS(),
+      cwd: '/home/ubuntu',
+      // Cisco IOS state
+      iosMode: 'user', // user, priv, config
+      iosHostname: 'CoreRouter1',
+      // Live handles
+      pingTimer: null,
+      ws: null,
+      serialPort: null,
+      serialReader: null,
+      serialWriter: null
+    };
+    tabs.push(tab);
+    switchTab(id);
+    startBackend(tab);
+    return tab;
+  }
+
+  function getActiveTab() {
+    return tabs.find(t => t.id === activeTabId) || null;
+  }
+
+  function switchTab(id) {
+    activeTabId = id;
+    renderTabBar();
+    const tab = getActiveTab();
+    if (!tab) {
+      createConfigTab();
+      return;
+    }
+    $('windowTitle').textContent = tab.title;
+    if (tab.type === 'config') {
+      $('configView').classList.remove('hidden');
+      $('terminalView').classList.add('hidden');
+      $('statusProtocol').textContent = 'Protocol: Ready';
+      $('statusState').textContent = 'State: Configuration';
+      $('statusEndpoint').textContent = 'Endpoint: —';
+      $('statusLines').textContent = 'Lines: 0';
+    } else {
+      $('configView').classList.add('hidden');
+      $('terminalView').classList.remove('hidden');
+      applyTerminalStyling(tab);
+      renderTerminal(tab);
+      updateStatusBar(tab);
+      $('btnTermDisconnect').classList.toggle('hidden', tab.status === 'disconnected');
+      $('btnTermRestart').classList.toggle('hidden', tab.status !== 'disconnected');
+      setTimeout(() => $('termScreen').focus(), 20);
+    }
+  }
+
+  function closeTab(id) {
+    const idx = tabs.findIndex(t => t.id === id);
+    if (idx === -1) return;
+    const tab = tabs[idx];
+    cleanupTab(tab);
+    tabs.splice(idx, 1);
+    if (tabs.length === 0) {
+      createConfigTab();
+    } else if (activeTabId === id) {
+      const next = tabs[Math.max(0, idx - 1)];
+      switchTab(next.id);
+    } else {
+      renderTabBar();
+    }
+  }
+
+  function renderTabBar() {
+    const bar = $('tabBar');
+    bar.innerHTML = '';
+    tabs.forEach(t => {
+      const el = document.createElement('div');
+      el.className = 'tab-item' + (t.id === activeTabId ? ' active' : '');
+      const dot = document.createElement('span');
+      dot.className = 'tab-status-dot ' + (t.status || '');
+      const label = document.createElement('span');
+      label.className = 'tab-label';
+      label.textContent = t.title;
+      const closeBtn = document.createElement('button');
+      closeBtn.className = 'tab-action-icon';
+      closeBtn.title = 'Close tab';
+      closeBtn.textContent = '✕';
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeTab(t.id);
+      });
+      el.appendChild(dot);
+      el.appendChild(label);
+      el.appendChild(closeBtn);
+      el.addEventListener('click', () => switchTab(t.id));
+      bar.appendChild(el);
+    });
+  }
+
+  function updateStatusBar(tab) {
+    if (!tab || tab.id !== activeTabId || tab.type !== 'terminal') return;
+    const c = tab.config;
+    $('statusProtocol').textContent = `Protocol: ${c.protocol.toUpperCase()}`;
+    const modeLabel = (c.protocol === 'serial' || c.protocol === 'websocket') ? 'Live' : 'Sandbox';
+    $('statusState').textContent = `State: ${tab.status.charAt(0).toUpperCase() + tab.status.slice(1)} (${modeLabel})`;
+    $('statusEndpoint').textContent = c.protocol === 'serial'
+      ? `Endpoint: Serial ${c.serial.baudRate} baud`
+      : `Endpoint: ${c.host}:${c.port}`;
+    $('statusLines').textContent = `Lines: ${tab.lines.length}`;
+  }
+
+  /* ================= TERMINAL RENDERING (SAFE DOM) ================= */
+  function applyTerminalStyling(tab) {
+    const scr = $('termScreen');
+    const c = tab.config;
+    scr.style.color = c.colors.fg;
+    scr.style.backgroundColor = c.colors.bg;
+    scr.style.fontFamily = c.fontFamily;
+    scr.style.fontSize = c.fontSize + 'px';
+    scr.style.setProperty('--cursor-color', c.colors.cursor);
+    scr.style.setProperty('--term-bg', c.colors.bg);
+    scr.classList.toggle('nowrap', !c.autoWrap);
+  }
+
+  function termWriteLine(tab, text, cls = '') {
+    termWriteSegments(tab, [{ text, cls }]);
+  }
+
+  function termWriteSegments(tab, segments) {
+    tab.lines.push({ segments });
+    if (tab.config.logEnabled) {
+      const plain = segments.map(s => s.text).join('');
+      const entry = tab.config.logFormat === 'all'
+        ? `[${new Date().toISOString()}] ${plain}`
+        : plain;
+      tab.logLines.push(entry);
+    }
+    if (tab.id === activeTabId) {
+      renderTerminal(tab);
+      updateStatusBar(tab);
+    }
+  }
+
+  function getPromptString(tab) {
+    if (tab.awaitingAuth) {
+      return tab.authStage === 'password' ? `${tab.config.host}'s password: ` : 'login as: ';
+    }
+    if (tab.config.mode === 'ios') {
+      if (tab.iosMode === 'user') return `${tab.iosHostname}> `;
+      if (tab.iosMode === 'priv') return `${tab.iosHostname}# `;
+      return `${tab.iosHostname}(config)# `;
+    }
+    if (tab.config.mode === 'linux') {
+      const shortCwd = tab.cwd === '/home/ubuntu' ? '~' : tab.cwd;
+      return `ubuntu@prod-sandbox:${shortCwd}$ `;
+    }
+    return '';
+  }
+
+  function renderTerminal(tab) {
+    const scr = $('termScreen');
+    scr.innerHTML = '';
+    tab.lines.forEach(line => {
+      const div = document.createElement('div');
+      div.className = 'term-line';
+      line.segments.forEach(seg => {
+        const span = document.createElement('span');
+        if (seg.cls) span.className = seg.cls;
+        span.textContent = seg.text;
+        div.appendChild(span);
+      });
+      scr.appendChild(div);
+    });
+
+    if (tab.status !== 'disconnected') {
+      const activeLine = document.createElement('div');
+      activeLine.className = 'term-line';
+      const prompt = getPromptString(tab);
+      if (prompt) {
+        const pSpan = document.createElement('span');
+        pSpan.className = tab.config.mode === 'linux' && !tab.awaitingAuth ? 'ansi-green ansi-bold' : '';
+        pSpan.textContent = prompt;
+        activeLine.appendChild(pSpan);
+      }
+      const inSpan = document.createElement('span');
+      const displayInput = (tab.awaitingAuth && tab.authStage === 'password')
+        ? '*'.repeat(tab.inputBuf.length)
+        : tab.inputBuf;
+      inSpan.textContent = displayInput;
+      activeLine.appendChild(inSpan);
+
+      const cursor = document.createElement('span');
+      cursor.className = `term-cursor style-${tab.config.cursorStyle}${tab.config.cursorBlink ? ' blink' : ''}`;
+      cursor.textContent = ' ';
+      activeLine.appendChild(cursor);
+      scr.appendChild(activeLine);
+    }
+    scr.scrollTop = scr.scrollHeight;
+  }
+
+  function triggerBell(tab) {
+    if (tab.config.bellAction === 'visual') {
+      const scr = $('termScreen');
+      scr.classList.remove('visual-bell');
+      void scr.offsetWidth;
+      scr.classList.add('visual-bell');
+    } else if (tab.config.bellAction === 'audio') {
+      playBeep();
+    }
+  }
+
+  /* ================= CONNECTION INITIATION & SECURITY ALERT ================= */
+  function initiateConnection(cfg) {
+    logEvent(`Looking up host "${cfg.host}" for ${cfg.protocol.toUpperCase()} connection`);
+    if (cfg.protocol === 'ssh') {
+      const hostKey = `${cfg.host}:${cfg.port}`;
+      if (!knownHosts[hostKey]) {
+        const fp = pseudoFingerprint(hostKey);
+        $('secHostLabel').textContent = hostKey;
+        $('secFingerprint').textContent = fp;
+        $('securityModal').classList.remove('hidden');
+        pendingSecurityAction = { cfg, hostKey, fp };
+        logEvent(`SSH host key not cached for ${hostKey}; displaying security alert`);
+        return;
+      } else {
+        logEvent(`Verified cached host key for ${hostKey}`);
+      }
+    }
+    createTerminalTab(cfg);
+  }
+
+  /* ================= BACKENDS ================= */
+  function startBackend(tab) {
+    const c = tab.config;
+    if (c.protocol === 'serial') {
+      startSerialBackend(tab);
+    } else if (c.protocol === 'websocket') {
+      startWebSocketBackend(tab);
+    } else if (c.mode === 'ios') {
+      logEvent(`Opened Telnet session to ${c.host}:${c.port} (Cisco IOS Sandbox)`);
+      tab.status = 'connected';
+      termWriteLine(tab, `Trying ${c.host}:${c.port}...`, 'ansi-gray');
+      termWriteLine(tab, `Connected to ${c.host} (Cisco IOS Lab Sandbox).`, 'ansi-green');
+      termWriteLine(tab, `Type "enable", "configure terminal", "show version", "show ip int brief", or "?" for help.`);
+      termWriteLine(tab, '');
+      renderTabBar();
+      updateStatusBar(tab);
+    } else {
+      logEvent(`SSH-2.0-PuTTY_Web_0.80 connected to ${c.host}:${c.port} (Linux Sandbox)`);
+      tab.status = 'connected';
+      tab.awaitingAuth = true;
+      tab.authStage = 'password';
+      termWriteLine(tab, `Using username "${(c.host.split('@')[0] || 'ubuntu')}".`, 'ansi-gray');
+      termWriteLine(tab, `Keyboard-interactive authentication (Sandbox: press Enter or type any password).`, 'ansi-gray');
+      if (c.useGenKey && generatedKeyPair.fingerprint) {
+        termWriteLine(tab, `Authenticating with public key "${generatedKeyPair.fingerprint}"`, 'ansi-cyan');
+      }
+      renderTabBar();
+      updateStatusBar(tab);
+    }
+  }
+
+  function cleanupTab(tab) {
+    if (tab.pingTimer) { clearInterval(tab.pingTimer); tab.pingTimer = null; }
+    if (tab.ws) { try { tab.ws.close(); } catch (e) {} tab.ws = null; }
+    if (tab.serialReader) { try { tab.serialReader.cancel(); } catch (e) {} tab.serialReader = null; }
+    if (tab.serialWriter) { try { tab.serialWriter.releaseLock(); } catch (e) {} tab.serialWriter = null; }
+    if (tab.serialPort) { try { tab.serialPort.close(); } catch (e) {} tab.serialPort = null; }
+  }
+
+  function disconnectTab(tab, reason = 'Session disconnected.') {
+    cleanupTab(tab);
+    tab.status = 'disconnected';
+    logEvent(`${tab.title}: ${reason}`);
+    termWriteLine(tab, '', '');
+    termWriteLine(tab, `[${reason}]`, 'ansi-red');
+    renderTabBar();
+    updateStatusBar(tab);
+    if (tab.id === activeTabId) {
+      $('btnTermDisconnect').classList.add('hidden');
+      $('btnTermRestart').classList.remove('hidden');
+    }
+  }
+
+  /* ---- Web Serial API Backend ---- */
+  async function startSerialBackend(tab) {
+    if (!('serial' in navigator)) {
+      tab.status = 'disconnected';
+      termWriteLine(tab, 'Web Serial API is not supported in this browser.', 'ansi-red');
+      termWriteLine(tab, 'Please use Chrome, Edge, or Opera over HTTPS or localhost.', 'ansi-yellow');
+      renderTabBar(); updateStatusBar(tab);
+      return;
+    }
+    try {
+      termWriteLine(tab, 'Requesting serial port permission...', 'ansi-gray');
+      const port = await navigator.serial.requestPort();
+      await port.open({
+        baudRate: tab.config.serial.baudRate,
+        dataBits: tab.config.serial.dataBits,
+        stopBits: tab.config.serial.stopBits,
+        parity: tab.config.serial.parity,
+        flowControl: tab.config.serial.flowControl
+      });
+      tab.serialPort = port;
+      tab.status = 'connected';
+      logEvent(`Opened Web Serial port at ${tab.config.serial.baudRate} baud`);
+      termWriteLine(tab, `Connected to Serial Port (${tab.config.serial.baudRate} ${tab.config.serial.dataBits}${tab.config.serial.parity[0].toUpperCase()}${tab.config.serial.stopBits})`, 'ansi-green');
+      renderTabBar(); updateStatusBar(tab);
+
+      const decoder = new TextDecoderStream();
+      port.readable.pipeTo(decoder.writable);
+      tab.serialReader = decoder.readable.getReader();
+      const encoder = new TextEncoderStream();
+      encoder.readable.pipeTo(port.writable);
+      tab.serialWriter = encoder.writable.getWriter();
+
+      while (true) {
+        const { value, done } = await tab.serialReader.read();
+        if (done) break;
+        if (value) {
+          value.replace(/\r/g, '').split('\n').forEach(line => {
+            if (line) termWriteLine(tab, line);
+          });
+        }
+      }
+    } catch (e) {
+      disconnectTab(tab, `Serial connection canceled or failed: ${e.message}`);
+    }
+  }
+
+  /* ---- WebSocket Bridge Backend ---- */
+  function startWebSocketBackend(tab) {
+    const url = tab.config.host.startsWith('ws://') || tab.config.host.startsWith('wss://')
+      ? tab.config.host
+      : `ws://${tab.config.host}:${tab.config.port}`;
+    termWriteLine(tab, `Connecting to WebSocket bridge ${url}...`, 'ansi-gray');
+    logEvent(`Attempting WebSocket connection to ${url}`);
+    try {
+      const ws = new WebSocket(url);
+      tab.ws = ws;
+      ws.onopen = () => {
+        tab.status = 'connected';
+        logEvent(`WebSocket connected to ${url}`);
+        termWriteLine(tab, `Connected to ${url}`, 'ansi-green');
+        renderTabBar(); updateStatusBar(tab);
+      };
+      ws.onmessage = (ev) => {
+        String(ev.data).replace(/\r/g, '').split('\n').forEach(l => termWriteLine(tab, l));
+      };
+      ws.onerror = () => {
+        termWriteLine(tab, `WebSocket error: unable to reach ${url}.`, 'ansi-red');
+        termWriteLine(tab, `Hint: Start a local Node.js ws-to-SSH bridge on port 8080, or switch to SSH/Telnet for sandbox mode.`, 'ansi-yellow');
+      };
+      ws.onclose = () => {
+        if (tab.status !== 'disconnected') disconnectTab(tab, 'WebSocket connection closed.');
+      };
+    } catch (e) {
+      disconnectTab(tab, `Invalid WebSocket URL: ${e.message}`);
+    }
+  }
+
+  /* ================= COMMAND EXECUTION ================= */
+  function handleEnter(tab) {
+    if (tab.status === 'disconnected') return;
+    const raw = tab.inputBuf;
+    tab.inputBuf = '';
+
+    if (tab.awaitingAuth) {
+      tab.awaitingAuth = false;
+      termWriteLine(tab, `${tab.config.host}'s password: ${'*'.repeat(raw.length)}`);
+      termWriteLine(tab, '');
+      termWriteLine(tab, 'Welcome to Ubuntu 24.04.1 LTS (GNU/Linux 6.8.0-45-generic x86_64)', 'ansi-cyan');
+      termWriteLine(tab, 'Last login: Fri Dec 18 14:15:02 2026 from 10.0.0.4', 'ansi-gray');
+      termWriteLine(tab, 'Type "help" for available commands.', 'ansi-yellow');
+      termWriteLine(tab, '');
+      return;
     }
 
-    playPauseBtn.addEventListener("click", () => {
-      if (audio.paused) {
-        audio.play();
+    if (tab.config.protocol === 'serial' && tab.serialWriter) {
+      if (tab.config.localEcho) termWriteLine(tab, raw);
+      tab.serialWriter.write(raw + '\r\n');
+      return;
+    }
+    if (tab.config.protocol === 'websocket' && tab.ws && tab.ws.readyState === WebSocket.OPEN) {
+      if (tab.config.localEcho) termWriteLine(tab, raw);
+      tab.ws.send(raw + '\n');
+      return;
+    }
+
+    const prompt = getPromptString(tab);
+    termWriteLine(tab, prompt + raw);
+
+    if (raw.trim()) {
+      tab.history.push(raw);
+      tab.histIdx = tab.history.length;
+    }
+
+    if (tab.config.mode === 'ios') runIOSCommand(tab, raw.trim());
+    else runLinuxCommand(tab, raw.trim());
+  }
+
+  function runIOSCommand(tab, cmd) {
+    if (!cmd) return;
+    const lower = cmd.toLowerCase();
+    if (lower === '?' || lower === 'help') {
+      termWriteLine(tab, 'Available IOS commands: enable, configure terminal, show version, show ip int brief, show running-config, ping <ip>, hostname <name>, exit');
+    } else if (lower === 'enable' || lower === 'en') {
+      tab.iosMode = 'priv';
+    } else if (lower === 'configure terminal' || lower === 'conf t') {
+      if (tab.iosMode === 'priv') tab.iosMode = 'config';
+      else termWriteLine(tab, '% Invalid input detected (enter "enable" first).', 'ansi-red');
+    } else if (lower === 'exit') {
+      if (tab.iosMode === 'config') tab.iosMode = 'priv';
+      else if (tab.iosMode === 'priv') tab.iosMode = 'user';
+      else disconnectTab(tab, 'Connection closed by foreign host.');
+    } else if (lower.startsWith('hostname ')) {
+      if (tab.iosMode === 'config') tab.iosHostname = cmd.slice(9).trim() || tab.iosHostname;
+      else termWriteLine(tab, '% Invalid input detected.', 'ansi-red');
+    } else if (lower === 'show version' || lower === 'sh ver') {
+      termWriteLine(tab, 'Cisco IOS XE Software, Version 17.09.04a (Lab Sandbox)');
+      termWriteLine(tab, `${tab.iosHostname} uptime is 42 days, 7 hours, 18 minutes`);
+      termWriteLine(tab, 'cisco C9300-48P (X86) processor with 4194304K bytes of memory.');
+    } else if (lower.startsWith('show ip int')) {
+      termWriteLine(tab, 'Interface              IP-Address      OK? Method Status                Protocol');
+      termWriteLine(tab, 'GigabitEthernet1/0/1   10.0.0.1        YES manual up                    up');
+      termWriteLine(tab, 'GigabitEthernet1/0/2   192.168.10.1    YES manual up                    up');
+      termWriteLine(tab, 'Loopback0              1.1.1.1         YES manual up                    up');
+    } else if (lower.startsWith('show run')) {
+      termWriteLine(tab, `hostname ${tab.iosHostname}`);
+      termWriteLine(tab, '!\ninterface GigabitEthernet1/0/1\n ip address 10.0.0.1 255.255.255.0\n!\nline vty 0 4\n transport input telnet ssh\n!');
+    } else if (lower.startsWith('ping')) {
+      const target = cmd.split(/\s+/)[1] || '10.0.0.2';
+      termWriteLine(tab, `Sending 5, 100-byte ICMP Echos to ${target}, timeout is 2 seconds:`);
+      termWriteLine(tab, '!!!!!', 'ansi-green');
+      termWriteLine(tab, 'Success rate is 100 percent (5/5), round-trip min/avg/max = 1/1/2 ms');
+    } else {
+      termWriteLine(tab, `% Unknown command or computer name: "${cmd}"`, 'ansi-red');
+    }
+  }
+
+  function resolvePath(cwd, target) {
+    if (!target || target === '~') return '/home/ubuntu';
+    if (target.startsWith('/')) return target.replace(/\/+$/, '') || '/';
+    if (target === '..') {
+      const parts = cwd.split('/').filter(Boolean);
+      parts.pop();
+      return '/' + parts.join('/');
+    }
+    return (cwd === '/' ? '' : cwd) + '/' + target;
+  }
+
+  function runLinuxCommand(tab, line) {
+    if (!line) return;
+    // Handle simple echo > file redirection
+    if (line.startsWith('echo ') && line.includes('>')) {
+      const [left, filePart] = line.split('>');
+      const text = left.slice(5).trim().replace(/^["']|["']$/g, '');
+      const fname = filePart.trim();
+      const dir = tab.fs[tab.cwd];
+      if (dir && fname) {
+        dir.children[fname] = { type: 'file', content: text + '\n' };
+      }
+      return;
+    }
+
+    const parts = line.split(/\s+/);
+    const cmd = parts[0];
+    const args = parts.slice(1);
+    const dir = tab.fs[tab.cwd];
+
+    switch (cmd) {
+      case 'help':
+        termWriteLine(tab, 'Available commands: help, ls, cd, pwd, cat, echo, mkdir, touch, rm, uname, whoami, hostname, date, uptime, free, df, ps, ip, ifconfig, ping, grep, env, history, neofetch, clear, exit');
+        break;
+      case 'pwd':
+        termWriteLine(tab, tab.cwd);
+        break;
+      case 'whoami':
+        termWriteLine(tab, 'ubuntu');
+        break;
+      case 'hostname':
+        termWriteLine(tab, 'prod-sandbox');
+        break;
+      case 'date':
+        termWriteLine(tab, new Date().toString());
+        break;
+      case 'uptime':
+        termWriteLine(tab, ' 14:20:05 up 12 days,  4:12,  1 user,  load average: 0.08, 0.12, 0.09');
+        break;
+      case 'uname':
+        termWriteLine(tab, args.includes('-a')
+          ? 'Linux prod-sandbox 6.8.0-45-generic #45-Ubuntu SMP x86_64 GNU/Linux'
+          : 'Linux');
+        break;
+      case 'ls': {
+        if (!dir) break;
+        const names = Object.keys(dir.children);
+        if (args.includes('-l') || args.includes('-la') || args.includes('-al')) {
+          termWriteLine(tab, `total ${names.length * 4}`);
+          names.forEach(n => {
+            const item = dir.children[n];
+            const perm = item.type === 'dir' ? 'drwxr-xr-x' : '-rw-r--r--';
+            const size = item.type === 'file' ? item.content.length : 4096;
+            termWriteLine(tab, `${perm}  1 ubuntu ubuntu ${String(size).padStart(5)} Dec 18 14:20 ${n}`);
+          });
+        } else {
+          termWriteLine(tab, names.join('  '));
+        }
+        break;
+      }
+      case 'cd': {
+        const target = resolvePath(tab.cwd, args[0]);
+        if (tab.fs[target]) tab.cwd = target;
+        else termWriteLine(tab, `cd: ${args[0]}: No such file or directory`, 'ansi-red');
+        break;
+      }
+      case 'cat': {
+        const f = args[0];
+        if (!f) { termWriteLine(tab, 'cat: missing file operand', 'ansi-red'); break; }
+        const full = resolvePath(tab.cwd, f);
+        const parent = full.substring(0, full.lastIndexOf('/')) || '/';
+        const name = full.substring(full.lastIndexOf('/') + 1);
+        const node = tab.fs[parent]?.children?.[name] || dir?.children?.[f];
+        if (node && node.type === 'file') {
+          node.content.replace(/\n$/, '').split('\n').forEach(l => termWriteLine(tab, l));
+        } else {
+          termWriteLine(tab, `cat: ${f}: No such file or directory`, 'ansi-red');
+        }
+        break;
+      }
+      case 'echo':
+        termWriteLine(tab, args.join(' ').replace(/^["']|["']$/g, ''));
+        break;
+      case 'touch':
+        if (args[0] && dir) dir.children[args[0]] = { type: 'file', content: '' };
+        break;
+      case 'mkdir':
+        if (args[0]) {
+          const p = resolvePath(tab.cwd, args[0]);
+          tab.fs[p] = { type: 'dir', children: {} };
+          if (dir) dir.children[args[0]] = { type: 'dir' };
+        }
+        break;
+      case 'rm':
+        if (args[0] && dir && dir.children[args[0]]) delete dir.children[args[0]];
+        else termWriteLine(tab, `rm: cannot remove '${args[0] || ''}': No such file`, 'ansi-red');
+        break;
+      case 'free':
+        termWriteLine(tab, '              total        used        free      shared  buff/cache   available');
+        termWriteLine(tab, 'Mem:           7942        1824        4112         120        2006        5740');
+        termWriteLine(tab, 'Swap:          2048           0        2048');
+        break;
+      case 'df':
+        termWriteLine(tab, 'Filesystem      Size  Used Avail Use% Mounted on');
+        termWriteLine(tab, '/dev/sda1        50G   14G   34G  30% /');
+        termWriteLine(tab, 'tmpfs           3.9G     0  3.9G   0% /dev/shm');
+        break;
+      case 'ps':
+        termWriteLine(tab, 'USER       PID %CPU %MEM   COMMAND');
+        termWriteLine(tab, 'root         1  0.0  0.1   /sbin/init');
+        termWriteLine(tab, 'root       412  0.0  0.2   sshd: ubuntu@pts/0');
+        termWriteLine(tab, 'ubuntu     889  0.1  0.1   -bash');
+        break;
+      case 'ip':
+      case 'ifconfig':
+        termWriteLine(tab, 'eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500');
+        termWriteLine(tab, '        inet 192.168.1.42  netmask 255.255.255.0  broadcast 192.168.1.255');
+        break;
+      case 'env':
+        termWriteLine(tab, 'USER=ubuntu\nHOME=/home/ubuntu\nSHELL=/bin/bash\nTERM=xterm-256color\nLANG=en_US.UTF-8'.split('\n').join('\n'));
+        break;
+      case 'history':
+        tab.history.forEach((h, i) => termWriteLine(tab, `  ${i + 1}  ${h}`));
+        break;
+      case 'grep': {
+        const pat = args[0], fn = args[1];
+        const node = dir?.children?.[fn];
+        if (!pat || !node) { termWriteLine(tab, 'Usage: grep <pattern> <file>', 'ansi-gray'); break; }
+        node.content.split('\n').filter(l => l.includes(pat)).forEach(l => termWriteLine(tab, l));
+        break;
+      }
+      case 'ping': {
+        const host = args[0] || '8.8.8.8';
+        termWriteLine(tab, `PING ${host} (${host}) 56(84) bytes of data.`);
+        let seq = 0;
+        tab.pingTimer = setInterval(() => {
+          seq++;
+          const ms = (10 + Math.random() * 15).toFixed(1);
+          termWriteLine(tab, `64 bytes from ${host}: icmp_seq=${seq} ttl=57 time=${ms} ms`);
+          if (seq >= 4) {
+            clearInterval(tab.pingTimer);
+            tab.pingTimer = null;
+            termWriteLine(tab, `--- ${host} ping statistics ---`);
+            termWriteLine(tab, '4 packets transmitted, 4 received, 0% packet loss');
+          }
+        }, 700);
+        break;
+      }
+      case 'neofetch':
+        termWriteLine(tab, '   .-/+oossssoo+/-.        ubuntu@prod-sandbox', 'ansi-cyan');
+        termWriteLine(tab, ' `:+ssssssssssssssss+:`    OS: Ubuntu 24.04.1 LTS x86_64', 'ansi-cyan');
+        termWriteLine(tab, ' -+ssssssssssssssssss+-    Host: PuTTY Web Sandbox', 'ansi-cyan');
+        termWriteLine(tab, ' +ssssssssssssssssssss+    Kernel: 6.8.0-45-generic', 'ansi-cyan');
+        termWriteLine(tab, ' `:+ssssssssssssssss+:`    Memory: 1824MiB / 7942MiB', 'ansi-cyan');
+        break;
+      case 'clear':
+        tab.lines = [];
+        renderTerminal(tab);
+        break;
+      case 'exit':
+        disconnectTab(tab, 'logout - Connection closed.');
+        break;
+      default:
+        termWriteLine(tab, `bash: ${cmd}: command not found`, 'ansi-red');
+    }
+  }
+
+  /* ================= KEYBOARD HANDLING ================= */
+  $('termScreen').addEventListener('keydown', (e) => {
+    const tab = getActiveTab();
+    if (!tab || tab.type !== 'terminal' || tab.status === 'disconnected') return;
+
+    if (e.ctrlKey && e.key.toLowerCase() === 'c') {
+      e.preventDefault();
+      if (tab.pingTimer) {
+        clearInterval(tab.pingTimer);
+        tab.pingTimer = null;
+        termWriteLine(tab, '^C');
       } else {
-        audio.pause();
+        termWriteLine(tab, getPromptString(tab) + tab.inputBuf + '^C');
+        tab.inputBuf = '';
+        renderTerminal(tab);
       }
-    });
-
-    audio.addEventListener("play", () => {
-      playIcon.style.display = "none";
-      pauseIcon.style.display = "block";
-      visualizer.classList.add("playing");
-    });
-
-    audio.addEventListener("pause", () => {
-      playIcon.style.display = "block";
-      pauseIcon.style.display = "none";
-      visualizer.classList.remove("playing");
-    });
-
-    audio.addEventListener("loadedmetadata", () => {
-      timeDisplay.textContent = `00:00 / ${formatTime(audio.duration)}`;
-    });
-
-    audio.addEventListener("timeupdate", () => {
-      const percent = (audio.currentTime / audio.duration) * 100 || 0;
-      progressFill.style.width = `${percent}%`;
-      timeDisplay.textContent = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
-    });
-
-    audio.addEventListener("ended", () => {
-      progressFill.style.width = "0%";
-      playIcon.style.display = "block";
-      pauseIcon.style.display = "none";
-      visualizer.classList.remove("playing");
-    });
-
-    progressBar.addEventListener("click", (e) => {
-      const rect = progressBar.getBoundingClientRect();
-      const clickPos = (e.clientX - rect.left) / rect.width;
-      if (!isNaN(audio.duration)) {
-        audio.currentTime = clickPos * audio.duration;
+      return;
+    }
+    if (e.ctrlKey && e.key.toLowerCase() === 'l') {
+      e.preventDefault();
+      tab.lines = [];
+      renderTerminal(tab);
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleEnter(tab);
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      if (tab.inputBuf.length > 0) tab.inputBuf = tab.inputBuf.slice(0, -1);
+      else triggerBell(tab);
+      renderTerminal(tab);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (tab.history.length > 0 && tab.histIdx > 0) {
+        tab.histIdx--;
+        tab.inputBuf = tab.history[tab.histIdx];
+        renderTerminal(tab);
       }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (tab.histIdx < tab.history.length - 1) {
+        tab.histIdx++;
+        tab.inputBuf = tab.history[tab.histIdx];
+      } else {
+        tab.histIdx = tab.history.length;
+        tab.inputBuf = '';
+      }
+      renderTerminal(tab);
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      const cmds = ['help','ls','cd','pwd','cat','echo','mkdir','touch','rm','uname','whoami','hostname','date','uptime','free','df','ps','ifconfig','ping','grep','env','history','neofetch','clear','exit'];
+      const dirFiles = Object.keys(tab.fs[tab.cwd]?.children || {});
+      const match = [...cmds, ...dirFiles].find(c => c.startsWith(tab.inputBuf.split(' ').pop()));
+      if (match) {
+        const toks = tab.inputBuf.split(' ');
+        toks[toks.length - 1] = match;
+        tab.inputBuf = toks.join(' ');
+        renderTerminal(tab);
+      }
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      tab.inputBuf += e.key;
+      renderTerminal(tab);
+    }
+  });
+
+  $('termScreen').addEventListener('paste', (e) => {
+    const tab = getActiveTab();
+    if (!tab || tab.type !== 'terminal' || tab.status === 'disconnected') return;
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData('text');
+    tab.inputBuf += text.replace(/\r?\n/g, ' ');
+    renderTerminal(tab);
+  });
+
+  /* ================= PUTTYGEN (WEB CRYPTO API) ================= */
+  function arrayBufferToBase64(buffer) {
+    let binary = '';
+    const bytes = new Uint8Array(buffer);
+    for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/(.{64})/g, '$1\n');
+  }
+
+  $('btnGenKey').addEventListener('click', async () => {
+    const algo = document.querySelector('input[name="keyAlgo"]:checked').value;
+    $('keyGenStatus').textContent = 'Generating...';
+    try {
+      let keyPair;
+      if (algo === 'ECDSA') {
+        keyPair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+      } else {
+        keyPair = await crypto.subtle.generateKey(
+          { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+          true, ['sign', 'verify']
+        );
+      }
+      const spki = await crypto.subtle.exportKey('spki', keyPair.publicKey);
+      const pkcs8 = await crypto.subtle.exportKey('pkcs8', keyPair.privateKey);
+      const hash = await crypto.subtle.digest('SHA-256', spki);
+      const fpB64 = btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/=+$/, '');
+      const prefix = algo === 'ECDSA' ? 'ecdsa-sha2-nistp256' : 'ssh-rsa';
+      generatedKeyPair.fingerprint = `${prefix} SHA256:${fpB64}`;
+      generatedKeyPair.pubPem = `${prefix} ${btoa(String.fromCharCode(...new Uint8Array(spki)))} puttygen-web@local`;
+      generatedKeyPair.privPem = `-----BEGIN PRIVATE KEY-----\n${arrayBufferToBase64(pkcs8)}\n-----END PRIVATE KEY-----\n`;
+      $('keyFingerprint').textContent = generatedKeyPair.fingerprint;
+      $('keyPublicOut').value = generatedKeyPair.pubPem;
+      $('keyGenStatus').textContent = 'Done!';
+      logEvent(`Generated ${algo} key pair via Web Crypto API`);
+    } catch (e) {
+      $('keyGenStatus').textContent = 'Error: ' + e.message;
+    }
+  });
+
+  $('btnCopyPubKey').addEventListener('click', () => {
+    if (generatedKeyPair.pubPem) safeCopy(generatedKeyPair.pubPem);
+  });
+  $('btnDlPubKey').addEventListener('click', () => {
+    if (generatedKeyPair.pubPem) downloadFile('id_puttyweb.pub', generatedKeyPair.pubPem);
+  });
+  $('btnDlPrivKey').addEventListener('click', () => {
+    if (generatedKeyPair.privPem) downloadFile('id_puttyweb.pem', generatedKeyPair.privPem);
+  });
+
+  /* ================= UI EVENT WIRING ================= */
+  $('btnSkinToggle').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applySkin(cur === 'modern' ? 'classic' : 'modern');
+  });
+
+  $('btnNewSession').addEventListener('click', () => createConfigTab());
+
+  $('categoryTree').addEventListener('click', (e) => {
+    const item = e.target.closest('.tree-item');
+    if (!item) return;
+    document.querySelectorAll('.tree-item').forEach(el => el.classList.remove('selected'));
+    item.classList.add('selected');
+    document.querySelectorAll('.cat-panel').forEach(p => p.classList.add('hidden'));
+    const panel = $('panel-' + item.dataset.cat);
+    if (panel) panel.classList.remove('hidden');
+  });
+
+  document.querySelectorAll('input[name="cfgProtocol"]').forEach(r => {
+    r.addEventListener('change', () => {
+      $('cfgPort').value = DEFAULT_PORTS[r.value] || 22;
+      if (r.value === 'serial') $('cfgHost').value = 'COM/USB';
+      if (r.value === 'websocket' && !$('cfgHost').value.startsWith('ws')) $('cfgHost').value = 'ws://localhost:8080';
     });
-  </script>
+  });
+
+  $('cfgFontSize').addEventListener('input', (e) => {
+    $('cfgFontSizeVal').textContent = e.target.value;
+    updateMiniPreview();
+  });
+  ['cfgColorFg', 'cfgColorBg', 'cfgColorCursor', 'cfgFontFamily'].forEach(id => {
+    $(id).addEventListener('input', updateMiniPreview);
+  });
+
+  $('schemeBtns').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-scheme]');
+    if (!btn) return;
+    const s = COLOR_SCHEMES[btn.dataset.scheme];
+    $('cfgColorFg').value = s.fg;
+    $('cfgColorBg').value = s.bg;
+    $('cfgColorCursor').value = s.cursor;
+    updateMiniPreview();
+  });
+
+  $('btnAddTunnel').addEventListener('click', () => {
+    const srcPort = Number($('tunnelSrcPort').value);
+    const dest = $('tunnelDest').value.trim();
+    const type = document.querySelector('input[name="tunnelType"]:checked').value;
+    if (!srcPort || (!dest && type !== 'D')) return;
+    currentTunnels.push({ type, srcPort, dest: dest || '*:*' });
+    $('tunnelSrcPort').value = '';
+    $('tunnelDest').value = '';
+    renderTunnels();
+  });
+
+  $('btnSaveSession').addEventListener('click', () => {
+    const cfg = getFormConfig();
+    const idx = savedSessions.findIndex(s => s.name === cfg.name);
+    if (idx >= 0) savedSessions[idx] = cfg;
+    else savedSessions.push(cfg);
+    saveSessionsToStorage();
+    renderSavedSessions(idx >= 0 ? idx : savedSessions.length - 1);
+  });
+
+  $('btnLoadSession').addEventListener('click', () => {
+    const sel = $('savedSessionsList').querySelector('.selected');
+    if (!sel) return;
+    const idx = Array.from($('savedSessionsList').children).indexOf(sel);
+    if (savedSessions[idx]) applyConfigToForm(savedSessions[idx]);
+  });
+
+  $('btnDeleteSession').addEventListener('click', () => {
+    const sel = $('savedSessionsList').querySelector('.selected');
+    if (!sel) return;
+    const idx = Array.from($('savedSessionsList').children).indexOf(sel);
+    savedSessions.splice(idx, 1);
+    saveSessionsToStorage();
+    renderSavedSessions();
+  });
+
+  $('btnExportSessions').addEventListener('click', () => {
+    downloadFile('putty_sessions.json', JSON.stringify(savedSessions, null, 2), 'application/json');
+  });
+  $('btnImportSessions').addEventListener('click', () => $('importFileInput').click());
+  $('importFileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        if (Array.isArray(imported)) {
+          savedSessions = imported;
+          saveSessionsToStorage();
+          renderSavedSessions();
+        }
+      } catch (err) {}
+    };
+    reader.readAsText(file);
+  });
+
+  $('btnOpenSession').addEventListener('click', () => initiateConnection(getFormConfig()));
+  $('btnCancelConfig').addEventListener('click', () => {
+    const tab = getActiveTab();
+    if (tabs.length > 1 && tab && tab.type === 'config') closeTab(tab.id);
+  });
+
+  // Security Modal
+  $('btnSecAccept').addEventListener('click', () => {
+    $('securityModal').classList.add('hidden');
+    if (pendingSecurityAction) {
+      knownHosts[pendingSecurityAction.hostKey] = pendingSecurityAction.fp;
+      saveKnownHosts();
+      logEvent(`Cached host key for ${pendingSecurityAction.hostKey}`);
+      createTerminalTab(pendingSecurityAction.cfg);
+      pendingSecurityAction = null;
+    }
+  });
+  $('btnSecOnce').addEventListener('click', () => {
+    $('securityModal').classList.add('hidden');
+    if (pendingSecurityAction) {
+      createTerminalTab(pendingSecurityAction.cfg);
+      pendingSecurityAction = null;
+    }
+  });
+  $('btnSecCancel').addEventListener('click', () => {
+    $('securityModal').classList.add('hidden');
+    pendingSecurityAction = null;
+  });
+
+  // Event Log Modal
+  function openEventLog() {
+    const list = $('eventLogList');
+    list.innerHTML = '';
+    globalEventLog.forEach(line => {
+      const div = document.createElement('div');
+      div.textContent = line;
+      list.appendChild(div);
+    });
+    list.scrollTop = list.scrollHeight;
+    $('eventLogModal').classList.remove('hidden');
+  }
+  $('btnEventLog').addEventListener('click', openEventLog);
+  $('btnCloseEventLog').addEventListener('click', () => $('eventLogModal').classList.add('hidden'));
+  $('btnCloseEventLog2').addEventListener('click', () => $('eventLogModal').classList.add('hidden'));
+  $('btnCopyEventLog').addEventListener('click', () => safeCopy(globalEventLog.join('\n')));
+
+  // Terminal Toolbar
+  $('btnTermCopy').addEventListener('click', () => {
+    const tab = getActiveTab();
+    if (tab) safeCopy(tab.lines.map(l => l.segments.map(s => s.text).join('')).join('\n'));
+  });
+  $('btnTermPaste').addEventListener('click', () => $('termScreen').focus());
+  $('btnTermClear').addEventListener('click', () => {
+    const tab = getActiveTab();
+    if (tab && tab.type === 'terminal') { tab.lines = []; renderTerminal(tab); updateStatusBar(tab); }
+  });
+  $('btnTermReset').addEventListener('click', () => {
+    const tab = getActiveTab();
+    if (tab && tab.type === 'terminal') { tab.lines = []; tab.inputBuf = ''; renderTerminal(tab); }
+  });
+  $('btnTermDupTab').addEventListener('click', () => {
+    const tab = getActiveTab();
+    if (tab && tab.config) createTerminalTab(JSON.parse(JSON.stringify(tab.config)));
+  });
+  $('btnTermDisconnect').addEventListener('click', () => {
+    const tab = getActiveTab();
+    if (tab && tab.type === 'terminal') disconnectTab(tab, 'Disconnected by user.');
+  });
+  $('btnTermRestart').addEventListener('click', () => {
+    const tab = getActiveTab();
+    if (tab && tab.type === 'terminal') {
+      tab.lines = [];
+      tab.status = 'connecting';
+      $('btnTermDisconnect').classList.remove('hidden');
+      $('btnTermRestart').classList.add('hidden');
+      startBackend(tab);
+    }
+  });
+
+  function downloadActiveLog() {
+    const tab = getActiveTab();
+    const content = (tab && tab.logLines && tab.logLines.length)
+      ? tab.logLines.join('\n')
+      : globalEventLog.join('\n');
+    downloadFile('putty_session.log', content);
+  }
+  $('btnStatusDlLog').addEventListener('click', downloadActiveLog);
+  $('btnDownloadActiveLogCfg').addEventListener('click', downloadActiveLog);
+
+  /* ================= INITIALIZATION ================= */
+  loadStorage();
+  const badge = $('webSerialBadge');
+  if ('serial' in navigator) {
+    badge.textContent = 'Web Serial Supported';
+    badge.classList.add('badge-ok');
+  } else {
+    badge.textContent = 'Web Serial Unsupported';
+    badge.classList.add('badge-warn');
+  }
+  renderSavedSessions(0);
+  applyConfigToForm(savedSessions[0]);
+  createConfigTab();
+  logEvent('PuTTY Web System initialized');
+})();
+</script>
 </body>
 </html>
